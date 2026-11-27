@@ -1,0 +1,49 @@
+package com.minillm.trainer
+
+/**
+ * 一个版本的更新记录。
+ */
+data class ReleaseNote(
+    val versionName: String,
+    val versionCode: Int,
+    val date: String,
+    val items: List<String>
+)
+
+/**
+ * 版本更新日志，从 4.0 开始记录；“更新内容”全屏页读取这里。
+ * 以后每次发版在列表最前面追加一条。
+ */
+object Changelog {
+
+    val notes: List<ReleaseNote> = listOf(
+        ReleaseNote(
+            versionName = "4.0",
+            versionCode = 28,
+            date = "2026-11-27",
+            items = listOf(
+                "新增左上角汉堡侧边栏：检查更新、更新内容、帮助文档三个入口，带流畅的变形与弹出动画。",
+                "新增在线检查更新：核对 GitHub 上的最新版本，支持一键下载安装、忽略当前版本，每次打开应用会在后台静默检查。",
+                "新增井号续写：对话里只发一个「#」，模型就接着上一段的结尾继续写，适合续写故事。",
+                "帮助文档与更新内容改为全屏页面，阅读更沉浸。",
+                "联网总结增强：会逐个点开链接抓取正文再总结，新增相似内容去重，来源改为可点击的链接栏。",
+                "支持 Markdown 加粗渲染，**文字** 会显示为真正的粗体。",
+                "训练更稳定：新增全局梯度裁剪与权重自动清洗，深层模型不再轻易出现 NaN。",
+                "后台训练已支持：切到后台或点返回训练不中断，首页圆环实时同步进度。",
+                "修复对话输入框残留上一次输入字符的问题，并优化了流式输出时的滚动跟随。"
+            )
+        )
+    )
+
+    /** 拼成可直接展示的多行文本。 */
+    fun buildText(): String {
+        val sb = StringBuilder()
+        for ((i, note) in notes.withIndex()) {
+            if (i > 0) sb.append("\n\n")
+            sb.append("版本 ").append(note.versionName)
+                .append("（").append(note.date).append("）\n")
+            for (item in note.items) sb.append("· ").append(item).append("\n")
+        }
+        return sb.toString().trim()
+    }
+}

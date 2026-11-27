@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 底环 -->
+    <item>
+        <shape
+            android:shape="ring"
+            android:thicknessRatio="8"
+            android:useLevel="false">
+            <solid android:color="#E0E3F0" />
+        </shape>
+    </item>
+    <!-- 进度环：level 决定扫过的角度 -->
+    <item>
+        <shape
+            android:shape="ring"
+            android:thicknessRatio="8"
+            android:useLevel="true">
+            <solid android:color="@color/primary" />
+        </shape>
+    </item>
+</layer-list>

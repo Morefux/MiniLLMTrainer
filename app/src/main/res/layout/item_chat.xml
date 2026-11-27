@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingVertical="5dp">
+
+    <!-- 普通气泡（user / assistant / system） -->
+    <LinearLayout
+        android:id="@+id/bubbleBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:maxWidth="280dp"
+        android:orientation="horizontal"
+        android:paddingHorizontal="14dp"
+        android:paddingVertical="10dp">
+
+        <TextView
+            android:id="@+id/tvBubble"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textSize="15sp" />
+
+        <View
+            android:id="@+id/typingDot"
+            android:layout_width="9dp"
+            android:layout_height="9dp"
+            android:layout_marginStart="7dp"
+            android:background="@drawable/bg_typing_dot"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- 可折叠卡片（think / web） -->
+    <LinearLayout
+        android:id="@+id/foldBox"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_fold_card"
+        android:orientation="vertical"
+        android:layout_marginVertical="4dp"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:id="@+id/foldHeader"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="12dp">
+
+            <ImageView
+                android:id="@+id/ivFoldIcon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_marginEnd="9dp"
+                android:src="@drawable/ic_think" />
+
+            <TextView
+                android:id="@+id/tvFoldTitle"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="#1E2233"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <ImageView
+                android:id="@+id/ivArrow"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
+                android:src="@drawable/ic_arrow" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/tvFoldText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="12dp"
+            android:layout_marginBottom="12dp"
+            android:background="@drawable/bg_fold_content"
+            android:lineSpacingExtra="3dp"
+            android:padding="11dp"
+            android:textColor="#5C6273"
+            android:textSize="13sp" />
+
+        <LinearLayout
+            android:id="@+id/linkBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="12dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone" />
+    </LinearLayout>
+
+    <!-- 数学结果（math）：可读文本 + LaTeX 渲染入口 -->
+    <LinearLayout
+        android:id="@+id/mathBox"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:background="@drawable/bg_math_card"
+        android:maxWidth="300dp"
+        android:orientation="vertical"
+        android:padding="12dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvMath"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:textColor="#223355"
+            android:textSize="15sp" />
+
+        <TextView
+            android:id="@+id/btnLatex"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:padding="4dp"
+            android:text="查看 LaTeX 渲染"
+            android:textColor="#2962FF"
+            android:textSize="13sp" />
+    </LinearLayout>
+</LinearLayout>

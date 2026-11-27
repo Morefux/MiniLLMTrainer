@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+    <item
+        android:id="@+id/action_edit"
+        android:icon="@drawable/ic_edit"
+        android:title="编辑/继续训练"
+        app:showAsAction="always" />
+
+    <item
+        android:id="@+id/action_toggles"
+        android:title="能力开关"
+        app:showAsAction="never" />
+
+    <item
+        android:id="@+id/action_export_chat"
+        android:title="导出对话"
+        app:showAsAction="never" />
+</menu>
