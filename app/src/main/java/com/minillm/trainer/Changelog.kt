@@ -18,8 +18,8 @@ object Changelog {
 
     val notes: List<ReleaseNote> = listOf(
         ReleaseNote(
-            versionName = "4.1",
-            versionCode = 29,
+            versionName = "4.2",
+            versionCode = 30,
             date = "2026-11-27",
             items = listOf(
                 "修复汉堡按钮位置错误（之前会跑到标题右侧），现在固定在左上角、紧贴最左边。",
