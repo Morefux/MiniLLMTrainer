@@ -3,7 +3,6 @@ package com.minillm.trainer
 import android.content.Intent
 import android.net.Uri
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.widget.EditText
@@ -11,7 +10,6 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 import androidx.core.content.FileProvider
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -86,20 +84,10 @@ class HomeActivity : AppCompatActivity() {
     private fun Int.dp(): Int = (this * resources.displayMetrics.density).toInt()
 
     private fun setupHamburger() {
-        // 去掉 toolbar 默认左侧内边距，让汉堡贴到最左边
+        // 汉堡已在布局里固定到左上角；标题让到它右侧
         b.toolbar.setContentInsetsAbsolute(0, b.toolbar.contentInsetRight)
-        b.toolbar.contentInsetStartWithNavigation = 0
-
-        hamburger = HamburgerView(this)
-        val lp = Toolbar.LayoutParams(
-            Toolbar.LayoutParams.WRAP_CONTENT,
-            Toolbar.LayoutParams.WRAP_CONTENT
-        ).apply {
-            gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            marginStart = 2.dp()
-        }
-        b.toolbar.addView(hamburger, lp)
-        b.toolbar.titleMarginStart = 48.dp()
+        b.toolbar.titleMarginStart = 52.dp()
+        hamburger = b.hamburger
         hamburger.setOnClickListener {
             if (drawerOpen) closeDrawer() else openDrawer()
         }

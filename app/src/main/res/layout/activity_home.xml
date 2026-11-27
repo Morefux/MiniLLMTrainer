@@ -61,6 +61,14 @@
             android:text="新建" />
     </LinearLayout>
 
+    <com.minillm.trainer.HamburgerView
+        android:id="@+id/hamburger"
+        android:layout_width="46dp"
+        android:layout_height="46dp"
+        android:layout_gravity="start|top"
+        android:layout_marginStart="4dp"
+        android:layout_marginTop="5dp" />
+
     <View
         android:id="@+id/scrim"
         android:layout_width="match_parent"

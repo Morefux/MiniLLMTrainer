@@ -13,12 +13,11 @@ import android.view.animation.AccelerateDecelerateInterpolator
 import android.view.animation.LinearInterpolator
 
 /**
- * 汉堡按钮。
- * 打开（约 1 秒）：三条横线整体旋转 90° 变竖线 → 三条竖线从最右那条开始压合成一条并变色
- * → 再向下复制展开成三条竖线、过渡到结束色。关闭时整套动画倒放。
+ * 汉堡按钮（紧凑版）。
+ * 打开（约 1 秒）：三条白色横线整体旋转 90° 变竖线 → 从最右那条开始压合成一条并统一变色
+ * → 再竖向复制展开成三条，分别过渡为红 / 黄 / 蓝。关闭时整套动画倒放。
  *
- * 关键点：线在未旋转坐标系里画成“水平长条”，初始即三条横线；
- * 线的位置偏移作用在未旋转坐标系的 y 方向，旋转后自然变成视觉上的左右移动。
+ * 线在未旋转坐标系里画成水平长条，初始即三条横线；位置偏移作用在未旋转坐标系的 y 方向。
  */
 class HamburgerView @JvmOverloads constructor(
     context: Context,
@@ -26,23 +25,25 @@ class HamburgerView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val density = resources.displayMetrics.density
-    private val lineThick = 3.2f * density
-    private val lineLen = 22f * density
-    private val gap = 7f * density
-
-    // 三条线展开的总跨度（中心到最外侧线的距离相关）
+    private val lineThick = 3f * density
+    private val lineLen = 20f * density
+    private val gap = 4f * density                 // 紧凑间距
     private val span = lineLen / 2 + gap
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
 
-    // 动画状态
     private var rotation = 0f
     private var offsets = floatArrayOf(0f, 0f, 0f)
     private var colorMix = 0f
 
     private val startColor = Color.WHITE
     private val midColor = Color.parseColor("#9DB0FF")
-    private val endColor = Color.parseColor("#C9D4FF")
+    // 三条线最终颜色：红、黄、蓝（对应 检查更新 / 更新内容 / 帮助文档）
+    private val targetColors = intArrayOf(
+        Color.parseColor("#FF5252"),
+        Color.parseColor("#FFD740"),
+        Color.parseColor("#448AFF")
+    )
 
     var isOpen = false
         private set
@@ -50,13 +51,7 @@ class HamburgerView @JvmOverloads constructor(
 
     var onStateChanged: ((Boolean) -> Unit)? = null
 
-    // 未旋转坐标系里三条横线的 y 基准：0 上、1 中、2 下
     private val base = floatArrayOf(-span, 0f, span)
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val side = (2 * span + lineThick + 8 * density).toInt()
-        setMeasuredDimension(side, side)
-    }
 
     private fun lerp(a: Float, b: Float, t: Float) = a + (b - a) * t
 
@@ -67,9 +62,9 @@ class HamburgerView @JvmOverloads constructor(
         return Color.rgb(r.toInt(), g.toInt(), b.toInt())
     }
 
-    private fun currentColor(): Int =
+    private fun colorFor(i: Int): Int =
         if (colorMix <= 0.5f) blendColor(startColor, midColor, colorMix * 2)
-        else blendColor(midColor, endColor, (colorMix - 0.5f) * 2)
+        else blendColor(midColor, targetColors[i], (colorMix - 0.5f) * 2)
 
     override fun onDraw(canvas: Canvas) {
         val cx = width / 2f
@@ -77,17 +72,13 @@ class HamburgerView @JvmOverloads constructor(
 
         canvas.save()
         canvas.rotate(rotation, cx, cy)
-
         for (i in 0..2) {
-            // 水平长条：中心 y 随基准和偏移变化
             val y = cy + base[i] + offsets[i]
             val rect = RectF(
-                cx - lineLen / 2,
-                y - lineThick / 2,
-                cx + lineLen / 2,
-                y + lineThick / 2
+                cx - lineLen / 2, y - lineThick / 2,
+                cx + lineLen / 2, y + lineThick / 2
             )
-            paint.color = currentColor()
+            paint.color = colorFor(i)
             canvas.drawRoundRect(rect, lineThick / 2, lineThick / 2, paint)
         }
         canvas.restore()
@@ -118,19 +109,15 @@ class HamburgerView @JvmOverloads constructor(
         onStateChanged?.invoke(false)
     }
 
-    // ---------- 正向：旋转 → 压合 → 复制 ----------
-
     private fun buildForward(): AnimatorSet {
         animator?.cancel()
 
-        // 阶段 1：三条横线旋转 0 → 90，变竖线
         val rot = ValueAnimator.ofFloat(0f, 90f).apply {
             duration = 250
             interpolator = AccelerateDecelerateInterpolator()
             addUpdateListener { rotation = it.animatedValue as Float; invalidate() }
         }
 
-        // 阶段 2：压合。旋转 90° 后视觉最右是 i=0，让它先动，三条收向中心
         val squeeze = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 300
             interpolator = AccelerateDecelerateInterpolator()
@@ -144,7 +131,6 @@ class HamburgerView @JvmOverloads constructor(
             }
         }
 
-        // 阶段 3：复制展开，从中心重新分成三条
         val expand = ValueAnimator.ofFloat(0f, 1f).apply {
             duration = 450
             interpolator = LinearInterpolator()
@@ -163,8 +149,6 @@ class HamburgerView @JvmOverloads constructor(
             animator = this
         }
     }
-
-    // ---------- 反向倒放：复制收回 → 压合倒放 → 旋转回横线 ----------
 
     private fun buildReverse(): AnimatorSet {
         animator?.cancel()
