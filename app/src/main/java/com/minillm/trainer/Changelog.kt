@@ -18,6 +18,17 @@ object Changelog {
 
     val notes: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionName = "4.1",
+            versionCode = 29,
+            date = "2026-11-27",
+            items = listOf(
+                "修复汉堡按钮动画方向，现在能完整看到横线旋转变竖线、压合、再复制展开的全过程，不再只显示最后一帧。",
+                "汉堡按钮移到标题左侧、紧贴最左边的位置。",
+                "侧边栏三个条目改为横向从左往右依次滑入。",
+                "更新内容里的版本标题改用 v 前缀，如 v4.0。"
+            )
+        ),
+        ReleaseNote(
             versionName = "4.0",
             versionCode = 28,
             date = "2026-11-27",
@@ -40,7 +51,7 @@ object Changelog {
         val sb = StringBuilder()
         for ((i, note) in notes.withIndex()) {
             if (i > 0) sb.append("\n\n")
-            sb.append("版本 ").append(note.versionName)
+            sb.append("v").append(note.versionName)
                 .append("（").append(note.date).append("）\n")
             for (item in note.items) sb.append("· ").append(item).append("\n")
         }

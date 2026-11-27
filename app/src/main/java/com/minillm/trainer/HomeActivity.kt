@@ -86,16 +86,20 @@ class HomeActivity : AppCompatActivity() {
     private fun Int.dp(): Int = (this * resources.displayMetrics.density).toInt()
 
     private fun setupHamburger() {
+        // 去掉 toolbar 默认左侧内边距，让汉堡贴到最左边
+        b.toolbar.setContentInsetsAbsolute(0, b.toolbar.contentInsetRight)
+        b.toolbar.contentInsetStartWithNavigation = 0
+
         hamburger = HamburgerView(this)
         val lp = Toolbar.LayoutParams(
             Toolbar.LayoutParams.WRAP_CONTENT,
             Toolbar.LayoutParams.WRAP_CONTENT
         ).apply {
             gravity = Gravity.START or Gravity.CENTER_VERTICAL
-            marginStart = 6.dp()
+            marginStart = 2.dp()
         }
         b.toolbar.addView(hamburger, lp)
-        b.toolbar.titleMarginStart = 52.dp()
+        b.toolbar.titleMarginStart = 48.dp()
         hamburger.setOnClickListener {
             if (drawerOpen) closeDrawer() else openDrawer()
         }
@@ -141,13 +145,12 @@ class HomeActivity : AppCompatActivity() {
             .start()
 
         val itemDur = 360L
-        val dy = 22.dp().toFloat()
+        val dx = 48.dp().toFloat()
         drawerItems().forEachIndexed { i, v ->
             v.alpha = 0f
-            v.translationY = dy
-            v.scaleX = 0.92f
+            v.translationX = -dx   // 从左侧开始，横向往右滑入
             v.animate()
-                .alpha(1f).translationY(0f).scaleX(1f)
+                .alpha(1f).translationX(0f)
                 .setStartDelay(i * (itemDur / 3))   // 第一个弹 1/3 时弹第二个
                 .setDuration(itemDur)
                 .setInterpolator(android.view.animation.DecelerateInterpolator())
