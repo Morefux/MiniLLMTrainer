@@ -27,7 +27,7 @@ class HamburgerView @JvmOverloads constructor(
     private val density = resources.displayMetrics.density
     private val lineThick = 3f * density
     private val lineLen = 18f * density
-    private val gap = 2.5f * density               // 更紧凑间距
+    private val gap = 1f * density                 // 更紧凑间距
     private val span = lineLen / 2 + gap
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }

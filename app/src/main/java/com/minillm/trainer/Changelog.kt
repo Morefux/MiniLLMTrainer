@@ -18,6 +18,14 @@ object Changelog {
 
     val notes: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionName = "4.2.2",
+            versionCode = 32,
+            date = "2026-11-27",
+            items = listOf(
+                "汉堡整体向右移动一点，三条横线间距进一步收窄到 1dp。"
+            )
+        ),
+        ReleaseNote(
             versionName = "4.2.1",
             versionCode = 31,
             date = "2026-11-27",
