@@ -11,8 +11,8 @@ android {
         applicationId "com.minillm.trainer"
         minSdk 28
         targetSdk 33
-        versionCode 32
-        versionName "4.2.2"
+        versionCode 33
+        versionName "4.2.3"
     }
     buildTypes {
         release {
@@ -30,6 +30,13 @@ android {
     buildFeatures {
         viewBinding true
         buildConfig true
+    }
+    testOptions {
+        unitTests {
+            all { test ->
+                test.jvmArgs '-Xmx3072m', '-Dfile.encoding=UTF-8'
+            }
+        }
     }
 }
 
