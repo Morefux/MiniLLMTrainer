@@ -53,6 +53,11 @@ class ChatActivity : AppCompatActivity() {
     // 通顺度奖惩的生成侧：开启时用重复惩罚抑制复读，关闭时保持原始采样
     private val repPenalty: Float get() = if (meta.fluencyEnabled) 1.2f else 1.0f
 
+    // 单次回复的最大字数：放宽到 1100，够写一篇完整作文/长回答
+    private val replyMaxNew = 1100
+    // 长回复时把打字机间隔压短，避免 1000 字要等半分钟
+    private val typeDelayMs = 12L
+
     // 导出对话：系统文件选择器，由用户自选保存位置（无需存储权限）
     private val exportChatLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain")
@@ -346,8 +351,8 @@ class ChatActivity : AppCompatActivity() {
         b.etMessage.clearInput()
         followBottom = true
 
-        val maxNew = 200
-        val seedBudget = (m.cfg.blockSize - maxNew - 4).coerceAtLeast(16)
+        val maxNew = replyMaxNew
+        val seedBudget = (m.cfg.blockSize - 24).coerceAtLeast(16)
         val seedText = last.content.takeLast(seedBudget)
 
         generating = true
@@ -395,7 +400,7 @@ class ChatActivity : AppCompatActivity() {
                 meta.messages[pos].content = sb.toString()
                 adapter?.notifyItemChanged(pos, ChatAdapter.PAYLOAD_TEXT)
                 followScroll()
-                delay(28)
+                delay(typeDelayMs)
             }
             producer.join()
 
@@ -596,13 +601,14 @@ class ChatActivity : AppCompatActivity() {
         val m = model ?: return ""
         val tok = tokenizer ?: return ""
         val ids = m.generate(
-            tok.encode(promptText), 120, temperature,
+            tok.encode(promptText), replyMaxNew, temperature,
             Random(System.currentTimeMillis()), repPenalty
         )
         val sb = StringBuilder()
         for (id in ids) {
             val ch = tok.decode(intArrayOf(id))
-            if (ch == "\n") break
+            // 连续两个换行视为本篇结束，单换行允许（长回答可以分段）
+            if (ch == "\n" && sb.endsWith("\n")) break
             sb.append(ch)
             if (metaMarks.any { sb.endsWith(it) }) {
                 sb.delete(sb.length - 2, sb.length)
@@ -622,7 +628,7 @@ class ChatActivity : AppCompatActivity() {
                 meta.messages[replyPos].content = sb.toString()
                 adapter?.notifyItemChanged(replyPos, ChatAdapter.PAYLOAD_TEXT)
                 followScroll()
-                delay(28)
+                delay(typeDelayMs)
             }
             meta.messages[replyPos].content = fixedText
             meta.messages[replyPos].typing = false
@@ -645,7 +651,7 @@ class ChatActivity : AppCompatActivity() {
         val producer = lifecycleScope.launch(Dispatchers.Default) {
             // 问答场景用低温度，输出更稳定，减少随机乱吐语料
             m.generateStream(
-                tok.encode(promptText), 150, 0.3f,
+                tok.encode(promptText), replyMaxNew, 0.3f,
                 Random(System.currentTimeMillis()),
                 repPenalty
             ) { id, _ ->
@@ -658,7 +664,9 @@ class ChatActivity : AppCompatActivity() {
             val sb = StringBuilder()
             for (id in channel) {
                 val ch = tok.decode(intArrayOf(id))
-                if (ch == "\n" && sb.isNotEmpty()) { stopRequested = true; break }
+                // 不再见到换行就停：允许分段的长回答（作文、长解释），
+                // 只在连续两个换行（段间空行，等于走出了本篇）或结构标记时收尾。
+                if (ch == "\n" && sb.endsWith("\n")) { stopRequested = true; break }
                 sb.append(ch)
                 // 串到语料结构标记时截断，不把标记显示出来
                 val hitMark = metaMarks.firstOrNull { sb.endsWith(it) }
@@ -670,7 +678,7 @@ class ChatActivity : AppCompatActivity() {
                 meta.messages[replyPos].content = sb.toString()
                 adapter?.notifyItemChanged(replyPos, ChatAdapter.PAYLOAD_TEXT)
                 followScroll()
-                delay(28)
+                delay(typeDelayMs)
             }
             producer.join()
 

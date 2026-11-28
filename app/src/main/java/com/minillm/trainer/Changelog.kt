@@ -18,6 +18,17 @@ object Changelog {
 
     val notes: List<ReleaseNote> = listOf(
         ReleaseNote(
+            versionName = "4.2.3",
+            versionCode = 33,
+            date = "2026-11-28",
+            items = listOf(
+                "单次回复的字数上限从 150 字放宽到 1100 字，所有模型都生效，可以一次写完整篇作文或较长回答。",
+                "不再见到一个换行就停止：长回答可以正常分段，只有连续空行或撞到语料结构标记才收尾。",
+                "长回复的打字机间隔从 28ms 缩短到 12ms，1000 字不会等太久，中途仍可点暂停。",
+                "续写（井号）同样放宽到 1100 字。"
+            )
+        ),
+        ReleaseNote(
             versionName = "4.2.2",
             versionCode = 32,
             date = "2026-11-27",
