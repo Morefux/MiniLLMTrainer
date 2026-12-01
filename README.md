@@ -1,0 +1,107 @@
+# MiniLLMTrainer
+
+一个用 **纯 Kotlin / FloatArray** 手写的轻量本地 GPT（nanoGPT 风格）训练与对话 Android 应用。引擎不依赖任何原生深度学习框架或第三方模型库，可在手机端本地完成小模型训练、持久化与对话。
+
+> 当前版本：v4.2.3（versionCode 33）
+
+## 功能特性
+
+### 本地训练
+- 选择本地文本语料，配置训练步数、Batch、学习率，可开关通顺度奖惩。
+- 支持后台训练：切到后台或返回桌面训练不中断，首页圆环实时同步进度、loss 与剩余时间估算。
+- 模型持久化导出；训练期带全局梯度裁剪与权重自动清洗，深层模型不易出现 NaN 发散。
+
+### 本地对话
+- 流式打字机输出，中途可暂停；发送 `#` 可接着上一段结尾续写。
+- 贪心解码 + 重复惩罚；支持 Markdown **加粗** 渲染，长回复可正常分段。
+- 联网、思考等开关按模型独立持久化。
+
+### 本地知识库
+- 训练时把语料切成句子，按字符与相邻字（bigram）重叠度检索，直接返回通顺原文，不依赖模型概率；空白 / 未训练模型也能使用。
+- 知识库随模型保存在同名 `.kb` sidecar 文件中。
+
+### 联网与深度思考
+- 本地启发式路由按关键词判断本次是否需要联网、是否需要深度思考。
+- 联网搜索会逐个抓取链接正文、对相似内容去重，来源展示为可点击链接栏。
+
+### 数学能力（确定性求解，不依赖神经网络）
+- **表达式求值**：四则运算、括号嵌套、小数、一元正负号、幂 `^`、取模 `%`，兼容全角符号与中文 `× ÷`。
+- **方程求解**：一元一次、二元一次（精确分数解）、分式方程（数值求根 + 增根检查）。
+- **LaTeX**：解析 `\frac` 等命令与上下标，输出 LaTeX 并在对话框内渲染。
+
+### 其它
+- 对接 GitHub 在线检查更新、下载安装、版本更新日志与全屏帮助文档；支持导出对话记录。
+
+## 引擎结构
+
+`Transformer` 为 nanoGPT 风格的因果语言模型：
+
+```
+token + position embedding
+  → N × [ LayerNorm → 因果多头注意力 → 残差
+          → LayerNorm → GELU MLP(4×) → 残差 ]
+  → 最终 LayerNorm → 与 embedding 权重共享的输出头
+```
+
+- 分词器：字符级（`CharTokenizer`），语料中出现的每个不同字符对应一个 token。
+- 优化器：AdamW（解耦权重衰减），支持学习率 warmup + 余弦退火。
+- 配置项：层数 `nLayer`、隐藏维度 `nEmbd`、注意力头数 `nHead`、上下文长度 `blockSize`。
+
+## 模型文件格式
+
+`.mllm` 为小端二进制，结构如下：
+
+```
+magic "MINILLM1" | ModelConfig | CharTokenizer | 按参数顺序排列的 float32 权重
+```
+
+- 不含 Adam 动量等训练状态；导出的权重可直接推理，也可继续训练。
+- 同名 `.meta` 文件保存模型元信息（是否已训练、能力开关、最终 loss 等）。
+- 同名 `.kb` 文件保存本地知识库句子。
+
+## 目录结构
+
+```
+app/src/main/java/com/minillm/trainer/
+├── SplashActivity / HomeActivity / TrainActivity / ChatActivity   # 页面
+├── ChangelogActivity / HelpActivity                                # 日志与帮助
+├── TrainingManager / TrainingService                              # 后台训练调度
+├── BrainRouter / Keywords.kt                                       # 本地意图路由
+├── WebSearch.kt                                                    # 联网搜索与正文抓取
+├── KnowledgeBase.kt                                                # 本地知识库检索
+├── MathCalculator / EquationSolver / Frac / NumericEval            # 数学求值与方程
+├── Latex.kt / Markdown.kt                                          # LaTeX 解析与 Markdown 渲染
+└── engine/                                                         # 模型引擎
+    ├── Transformer.kt / ModelConfig.kt / AdamW.kt
+    ├── Tokenizer.kt / ModelFile.kt / ModelMeta.kt / ModelRepository.kt
+app/src/test/java/com/minillm/trainer/engine/                       # JVM 训练与基准测试
+```
+
+## 构建与测试
+
+环境要求：
+
+- Android SDK 33（compileSdk / targetSdk 33，minSdk 28）
+- JDK 8+
+- Gradle 7.6.2
+
+常用命令（在工程根目录）：
+
+```bash
+# 打包 Debug APK
+gradle assembleDebug
+
+# 运行单元 / 训练测试（离线、单类过滤示例）
+gradle testDebugUnitTest --offline --no-daemon \
+  --tests "com.minillm.trainer.engine.TrainEssay4Test"
+```
+
+## 技术栈
+
+- Kotlin、ViewBinding、Coroutines
+- AndroidX Core / AppCompat / Material
+- JUnit 4（JVM 侧训练与基准测试）
+
+## 说明
+
+模型权重与训练语料不随源码仓库分发；发布的 APK 见 GitHub Releases。本项目用于本地小模型训练与移动端推理的学习与实践。
