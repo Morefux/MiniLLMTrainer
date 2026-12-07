@@ -7,7 +7,7 @@ data class ReleaseNote(
     val versionName: String,
     val versionCode: Int,
     val date: String,
-    val items: List<String>
+    val items: ListString
 )
 
 /**
@@ -16,7 +16,21 @@ data class ReleaseNote(
  */
 object Changelog {
 
-    val notes: List<ReleaseNote> = listOf(
+    val notes: ListReleaseNote = listOf(
+        ReleaseNote(
+            versionName = "5.0",
+            versionCode = 34,
+            date = "2026-12-07",
+            items = listOf(
+                "新增长按删除消息：弹确认后消息不再显示，但记录保留，方便整理对话。",
+                "新增侧边栏「设置」入口：可进入设置页，内含「清除所有数据」与「主题」两项。",
+                "新增「清除所有数据」：一键清空全部模型与对话记录，清空后回到初始状态，请谨慎使用。",
+                "新增三套内置主题：默认、液态玻璃、灵动光效，随时在主题页切换，整套装扮即时生效。",
+                "新增深色模式：主题页顶部一键开启或关闭，深色下三套主题都会变成深色底。",
+                "灵动光效主题专属特效：删除内容会碎成粒子朝同一方向飘散；训练进度条变成丝滑渐变并带粒子汇聚；面板与弹窗按下时会出现光斑，松手后消散。",
+                "液态玻璃主题采用半透明磨砂质感，弹窗与输入框呈玻璃质感。"
+            )
+        ),
         ReleaseNote(
             versionName = "4.2.3",
             versionCode = 33,
@@ -78,7 +92,7 @@ object Changelog {
     fun buildText(): String {
         val sb = StringBuilder()
         for ((i, note) in notes.withIndex()) {
-            if (i > 0) sb.append("\n\n")
+            if (i  0) sb.append("\n\n")
             sb.append("v").append(note.versionName)
                 .append("（").append(note.date).append("）\n")
             for (item in note.items) sb.append("· ").append(item).append("\n")
