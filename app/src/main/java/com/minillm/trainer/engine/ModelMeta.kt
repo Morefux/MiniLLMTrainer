@@ -16,7 +16,9 @@ data class ChatMessage(
     var expanded: Boolean = true,
     var latex: String = "",
     // 联网搜索来源（标题, 链接），web 卡片渲染为可点击的链接栏
-    val sources: MutableList<Pair<String, String>> = mutableListOf()
+    val sources: MutableList<Pair<String, String>> = mutableListOf(),
+    // 显示删除：true 表示对用户隐藏，但记录保留（导出与喂模型历史仍含）
+    var deleted: Boolean = false
 ) {
     val isUser: Boolean get() = role == "user"
     val isSystem: Boolean get() = role == "system"
@@ -50,6 +52,7 @@ data class ModelMeta(
         for (m in messages) {
             val o = JSONObject().put("role", m.role).put("content", m.content)
             if (m.latex.isNotEmpty()) o.put("latex", m.latex)
+            if (m.deleted) o.put("deleted", true)
             if (m.sources.isNotEmpty()) {
                 val srcArr = JSONArray()
                 for ((t, u) in m.sources) {
@@ -92,7 +95,8 @@ data class ModelMeta(
                     list.add(ChatMessage(
                         o.getString("role"), o.getString("content"),
                         latex = o.optString("latex", ""),
-                        sources = sources
+                        sources = sources,
+                        deleted = o.optBoolean("deleted", false)
                     ))
                 }
                 val visited = obj.optBoolean(
