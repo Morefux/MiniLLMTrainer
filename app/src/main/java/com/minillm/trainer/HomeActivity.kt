@@ -36,16 +36,23 @@ class HomeActivity : AppCompatActivity() {
     private var drawerWidth = 0
     private var drawerOpen = false
 
+    // 灵动光效粒子覆盖层（删除模型用）
+    private var particleOverlay: ParticleOverlayView? = null
+
     private val pickImport =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -
             if (uri != null) askImportName(uri)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.applyWindow(this)
         b = ActivityHomeBinding.inflate(layoutInflater)
         setContentView(b.root)
         repo = ModelRepository(this)
+        if (ThemeManager.isNeon(this)) {
+            particleOverlay = ParticleOverlayView.attach(b.root as android.view.ViewGroup)
+        }
 
         setupHamburger()
         setupDrawer()
@@ -63,8 +70,8 @@ class HomeActivity : AppCompatActivity() {
         // 后台训练状态实时同步到列表圆环
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
-                TrainingManager.state.collect { st ->
-                    if (st != null && st.running) adapter.updateTraining(st.path, st.progress)
+                TrainingManager.state.collect { st -
+                    if (st != null  st.running) adapter.updateTraining(st.path, st.progress)
                     else adapter.updateTraining(null, 0)
                 }
             }
@@ -107,6 +114,10 @@ class HomeActivity : AppCompatActivity() {
             closeDrawer()
             startActivity(Intent(this, ChangelogActivity::class.java))
         }
+        b.drawer.btnSettings.setOnClickListener {
+            closeDrawer()
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
         b.drawer.btnHelp.setOnClickListener {
             closeDrawer()
             startActivity(Intent(this, HelpActivity::class.java))
@@ -115,8 +126,8 @@ class HomeActivity : AppCompatActivity() {
         drawerItems().forEach { it.alpha = 0f }
     }
 
-    private fun drawerItems(): List<View> =
-        listOf(b.drawer.btnCheckUpdate, b.drawer.btnChangelog, b.drawer.btnHelp)
+    private fun drawerItems(): ListView =
+        listOf(b.drawer.btnCheckUpdate, b.drawer.btnChangelog, b.drawer.btnSettings, b.drawer.btnHelp)
 
     private fun openDrawer() {
         if (drawerOpen) return
@@ -134,7 +145,7 @@ class HomeActivity : AppCompatActivity() {
 
         val itemDur = 360L
         val dx = 48.dp().toFloat()
-        drawerItems().forEachIndexed { i, v ->
+        drawerItems().forEachIndexed { i, v -
             v.alpha = 0f
             v.translationX = -dx   // 从左侧开始，横向往右滑入
             v.animate()
@@ -159,7 +170,7 @@ class HomeActivity : AppCompatActivity() {
             .setInterpolator(android.view.animation.AccelerateDecelerateInterpolator())
             .withEndAction { b.drawer.root.visibility = View.INVISIBLE }
             .start()
-        drawerItems().forEach { v ->
+        drawerItems().forEach { v -
             v.animate().alpha(0f).setDuration(160).start()
         }
         hamburger.close()
@@ -173,8 +184,8 @@ class HomeActivity : AppCompatActivity() {
     private fun silentCheckUpdate() {
         lifecycleScope.launch(Dispatchers.IO) {
             val rel = UpdateChecker.fetchLatestRelease() ?: return@launch
-            if (rel.versionCode > BuildConfig.VERSION_CODE
-                && rel.versionCode != UpdatePrefs.ignoredCode(this@HomeActivity)
+            if (rel.versionCode  BuildConfig.VERSION_CODE
+                 rel.versionCode != UpdatePrefs.ignoredCode(this@HomeActivity)
             ) {
                 withContext(Dispatchers.Main) { showUpdateDialog(rel) }
             }
@@ -188,9 +199,9 @@ class HomeActivity : AppCompatActivity() {
             val rel = UpdateChecker.fetchLatestRelease()
             withContext(Dispatchers.Main) {
                 when {
-                    rel == null -> toast("检查失败，请检查网络后重试")
-                    rel.versionCode <= BuildConfig.VERSION_CODE -> toast("已是最新版本")
-                    else -> {
+                    rel == null - toast("检查失败，请检查网络后重试")
+                    rel.versionCode = BuildConfig.VERSION_CODE - toast("已是最新版本")
+                    else - {
                         toast("发现新版本")
                         showUpdateDialog(rel)
                     }
@@ -228,7 +239,7 @@ class HomeActivity : AppCompatActivity() {
         lifecycleScope.launch(Dispatchers.IO) {
             val dir = File(cacheDir, "updates").apply { mkdirs() }
             val apkFile = File(dir, "minillm_${rel.versionCode}.apk")
-            val result = UpdateChecker.downloadApk(apkFile, rel.apkUrl) { p ->
+            val result = UpdateChecker.downloadApk(apkFile, rel.apkUrl) { p -
                 lifecycleScope.launch(Dispatchers.Main) {
                     positive.text = "立即更新（$p%）"
                 }
@@ -271,7 +282,7 @@ class HomeActivity : AppCompatActivity() {
     private fun showNewChoices() {
         AlertDialog.Builder(this)
             .setTitle("新建")
-            .setItems(arrayOf("新建空白", "导入模型")) { _, which ->
+            .setItems(arrayOf("新建空白", "导入模型")) { _, which -
                 if (which == 0) showBlankDialog() else pickImport.launch(arrayOf("*/*"))
             }
             .show()
@@ -284,14 +295,14 @@ class HomeActivity : AppCompatActivity() {
             .setTitle("新建空白模型")
             .setView(binding.root)
             .setNegativeButton("取消", null)
-            .setPositiveButton("创建") { _, _ ->
+            .setPositiveButton("创建") { _, _ -
                 try {
                     val name = binding.etName.text.toString()
                     val T = binding.etT.text.toString().toInt()
                     val L = binding.etL.text.toString().toInt()
                     val C = binding.etC.text.toString().toInt()
                     val H = binding.etH.text.toString().toInt()
-                    require(T in 8..512 && L in 1..128 && C in 16..512 && H in 1..8 && C % H == 0) {
+                    require(T in 8..512  L in 1..128  C in 16..512  H in 1..8  C % H == 0) {
                         "参数范围：T 8-512，L 1-128，C 16-512，H 1-8，且 C 能被 H 整除"
                     }
                     val entry = repo.createBlank(name, T, L, C, H)
@@ -313,7 +324,7 @@ class HomeActivity : AppCompatActivity() {
             .setTitle("导入模型")
             .setView(input)
             .setNegativeButton("取消", null)
-            .setPositiveButton("导入") { _, _ ->
+            .setPositiveButton("导入") { _, _ -
                 try {
                     val entry = repo.import(this, uri, input.text.toString())
                     refresh()
@@ -328,7 +339,7 @@ class HomeActivity : AppCompatActivity() {
     private fun showModelActions(entry: ModelEntry) {
         AlertDialog.Builder(this)
             .setTitle(entry.name)
-            .setItems(arrayOf("重命名", "删除")) { _, which ->
+            .setItems(arrayOf("重命名", "删除")) { _, which -
                 if (which == 0) askRename(entry) else confirmDelete(entry)
             }
             .show()
@@ -343,7 +354,7 @@ class HomeActivity : AppCompatActivity() {
             .setTitle("重命名模型")
             .setView(input)
             .setNegativeButton("取消", null)
-            .setPositiveButton("确定") { _, _ ->
+            .setPositiveButton("确定") { _, _ -
                 try {
                     repo.rename(entry, input.text.toString())
                     refresh()
@@ -359,11 +370,48 @@ class HomeActivity : AppCompatActivity() {
             .setTitle("删除模型")
             .setMessage("确定删除“${entry.name}”吗？此操作不可恢复，建议先导出备份。")
             .setNegativeButton("取消", null)
-            .setPositiveButton("删除") { _, _ ->
+            .setPositiveButton("删除") { _, _ - deleteModel(entry) }
+            .show()
+    }
+
+    /** 删除模型：灵动光效下行化作粒子飘走，下方模型挤上；普通主题直接删除。 */
+    private fun deleteModel(entry: ModelEntry) {
+        if (ThemeManager.isNeon(this)) {
+            // 找到该行在屏幕上的中心，化作粒子飘走
+            val holder = b.recycler.findViewHolderForAdapterPosition(
+                adapterPositionOf(entry))
+            val cx: Float
+            val cy: Float
+            if (holder != null) {
+                val loc = IntArray(2)
+                holder.itemView.getLocationOnScreen(loc)
+                cx = loc[0] + holder.itemView.width / 2f
+                cy = loc[1] + holder.itemView.height / 2f
+            } else {
+                cx = b.root.width / 2f
+                cy = b.root.height / 2f
+            }
+            // 覆盖层坐标 = 屏幕坐标 - 覆盖层左上角偏移（根布局全屏，offset≈0）
+            particleOverlay?.burst(cx, cy, count = 70, directionDeg = -25f,
+                color = 0xFF7C4DFF.toInt(), speed = 500f)
+            // 先删除再刷新，下方模型自动挤上（RecyclerView 重新布局）
+            b.root.postDelayed({
                 repo.delete(entry.file)
                 refresh()
-            }
-            .show()
+            }, 320)
+        } else {
+            repo.delete(entry.file)
+            refresh()
+        }
+    }
+
+    /** 在列表中找到模型所在位置（用于粒子定位）。 */
+    private fun adapterPositionOf(entry: ModelEntry): Int {
+        val entries = repo.list()
+        for (i in entries.indices) {
+            if (entries[i].file.absolutePath == entry.file.absolutePath) return i
+        }
+        return -1
     }
 
     private fun openModel(entry: ModelEntry) {
