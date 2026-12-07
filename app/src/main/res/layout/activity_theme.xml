@@ -1,0 +1,66 @@
+?xml version="1.0" encoding="utf-8"?
+LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+
+    com.google.android.material.appbar.MaterialToolbar
+        android:id="@+id/toolbar"
+        android:layout_width="match_parent"
+        android:layout_height="?attr/actionBarSize"
+        android:background="@color/primary"
+        app:navigationIcon="@drawable/ic_back"
+        app:titleTextColor="#FFFFFF" /
+
+    LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical"
+        android:padding="16dp"
+
+        !-- 深色模式开关 --
+        LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+
+            LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:orientation="vertical"
+
+                TextView
+                    android:id="@+id/tvDarkTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="深色模式"
+                    android:textColor="@color/textPrimary"
+                    android:textSize="16sp"
+                    android:textStyle="bold" /
+
+                TextView
+                    android:id="@+id/tvDarkDesc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="开启后三套主题都会变成深色底"
+                    android:textColor="@color/textSecondary"
+                    android:textSize="13sp" /
+            /LinearLayout
+
+            com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/switchDark"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" /
+        /LinearLayout
+
+        androidx.recyclerview.widget.RecyclerView
+            android:id="@+id/recyclerThemes"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent" /
+    /LinearLayout
+/LinearLayout
