@@ -39,7 +39,9 @@ class ChatActivity : AppCompatActivity() {
     private var tokenizer: com.minillm.trainer.engine.CharTokenizer? = null
     private var adapter: ChatAdapter? = null
     // 本地知识库句子（.kb），为空表示该模型没有知识库
-    private var kbSentences: List<String> = emptyList()
+    private var kbSentences: ListString = emptyList()
+    // 灵动光效粒子覆盖层（删除消息用）
+    private var particleOverlay: ParticleOverlayView? = null
 
     private var generating = false
     @Volatile private var stopRequested = false
@@ -61,12 +63,12 @@ class ChatActivity : AppCompatActivity() {
     // 导出对话：系统文件选择器，由用户自选保存位置（无需存储权限）
     private val exportChatLauncher = registerForActivityResult(
         ActivityResultContracts.CreateDocument("text/plain")
-    ) { uri ->
+    ) { uri -
         if (uri != null) {
             lifecycleScope.launch {
                 val ok = withContext(Dispatchers.IO) {
                     runCatching {
-                        contentResolver.openOutputStream(uri)?.use { os ->
+                        contentResolver.openOutputStream(uri)?.use { os -
                             os.bufferedWriter().use { it.write(buildChatExportText()) }
                         }
                     }.isSuccess
@@ -78,9 +80,15 @@ class ChatActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.applyWindow(this)
         b = ActivityChatBinding.inflate(layoutInflater)
         setContentView(b.root)
         b.root.setupTapToClearFocus()
+        if (ThemeManager.isNeon(this)) {
+            particleOverlay = ParticleOverlayView.attach(b.root as android.view.ViewGroup)
+        }
+        // 主题着色：工具栏、输入框、发送按钮、底部输入栏
+        applyThemeSkin()
 
         val path = intent.getStringExtra(TrainActivity.EXTRA_PATH)
         if (path == null) { finish(); return }
@@ -92,7 +100,7 @@ class ChatActivity : AppCompatActivity() {
         b.toolbar.title = modelFile.nameWithoutExtension
         b.toolbar.inflateMenu(R.menu.chat_menu)
         b.toolbar.setNavigationOnClickListener { finish() }
-        b.toolbar.setOnMenuItemClickListener { item -> onMenuItem(item) }
+        b.toolbar.setOnMenuItemClickListener { item - onMenuItem(item) }
 
         b.recycler.layoutManager = LinearLayoutManager(this)
         b.recycler.addOnScrollListener(object : RecyclerView.OnScrollListener() {
@@ -105,7 +113,7 @@ class ChatActivity : AppCompatActivity() {
                 }
                 val lastView = lm.findViewByPosition(lm.itemCount - 1)
                 val bottomEdge = rv.height - rv.paddingBottom
-                followBottom = lastView == null || lastView.bottom <= bottomEdge + 12
+                followBottom = lastView == null || lastView.bottom = bottomEdge + 12
             }
         })
         // 禁用系统自动恢复草稿，避免 Activity 重建后旧输入拼接到新内容前面
@@ -126,22 +134,22 @@ class ChatActivity : AppCompatActivity() {
     private fun saveMeta() = ModelMeta.save(modelFile, meta)
 
     private fun onMenuItem(item: MenuItem): Boolean = when (item.itemId) {
-        R.id.action_edit -> {
+        R.id.action_edit - {
             val intent = Intent(this, TrainActivity::class.java)
                 .putExtra(TrainActivity.EXTRA_PATH, modelFile.absolutePath)
             startActivity(intent)
             finish()
             true
         }
-        R.id.action_toggles -> {
+        R.id.action_toggles - {
             showTogglesDialog()
             true
         }
-        R.id.action_export_chat -> {
+        R.id.action_export_chat - {
             exportChatLauncher.launch(modelFile.nameWithoutExtension + "_对话.txt")
             true
         }
-        else -> false
+        else - false
     }
 
     /** 能力开关面板：两个开关可连续切换，点外部或“完成”关闭，不再每点一次就收起菜单。 */
@@ -149,12 +157,42 @@ class ChatActivity : AppCompatActivity() {
         val panel = DialogTogglesBinding.inflate(layoutInflater)
         panel.swWeb.isChecked = webEnabled
         panel.swThink.isChecked = thinkEnabled
-        panel.swWeb.setOnCheckedChangeListener { _, checked ->
+        // 灵动光效：弹窗面板按压光斑
+        if (ThemeManager.isNeon(this)) {
+            val root = b.root as android.view.ViewGroup
+            val overlay = GlowOverlayView(root.context)
+            overlay.layoutParams = android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT)
+            overlay.elevation = 12f
+            root.addView(overlay)
+            GlowOverlayView.bindPanel(overlay, panel.root)
+            // 弹窗关闭后移除覆盖层
+            val dialog = AlertDialog.Builder(this)
+                .setTitle("能力开关")
+                .setView(panel.root)
+                .setPositiveButton("完成", null)
+                .show()
+            dialog.setOnDismissListener { root.removeView(overlay) }
+            // 恢复开关监听
+            panel.swWeb.setOnCheckedChangeListener { _, checked -
+                webEnabled = checked
+                meta.webEnabled = checked
+                saveMeta()
+            }
+            panel.swThink.setOnCheckedChangeListener { _, checked -
+                thinkEnabled = checked
+                meta.thinkEnabled = checked
+                saveMeta()
+            }
+            return
+        }
+        panel.swWeb.setOnCheckedChangeListener { _, checked -
             webEnabled = checked
             meta.webEnabled = checked
             saveMeta()
         }
-        panel.swThink.setOnCheckedChangeListener { _, checked ->
+        panel.swThink.setOnCheckedChangeListener { _, checked -
             thinkEnabled = checked
             meta.thinkEnabled = checked
             saveMeta()
@@ -171,13 +209,13 @@ class ChatActivity : AppCompatActivity() {
         sb.append("模型：").append(modelFile.nameWithoutExtension).append("\n\n")
         for (m in meta.messages) {
             val label = when (m.role) {
-                "user" -> "我"
-                "assistant" -> "模型"
-                "math" -> "数学"
-                "think" -> "深度思考"
-                "web" -> "网络资料"
-                "system" -> "系统"
-                else -> m.role
+                "user" - "我"
+                "assistant" - "模型"
+                "math" - "数学"
+                "think" - "深度思考"
+                "web" - "网络资料"
+                "system" - "系统"
+                else - m.role
             }
             sb.append(label).append("：").append(m.content)
             if (m.latex.isNotEmpty()) sb.append("\n[LaTeX] ").append(m.latex)
@@ -188,11 +226,48 @@ class ChatActivity : AppCompatActivity() {
 
     private fun ensureAdapter() {
         if (adapter == null) {
-            adapter = ChatAdapter(meta.messages) { latex ->
-                if (latex.isNotEmpty()) LatexRenderDialog(this, latex).show()
-            }
+            adapter = ChatAdapter(meta.messages,
+                onLatex = { latex - if (latex.isNotEmpty()) LatexRenderDialog(this, latex).show() },
+                onLongClick = { msg - confirmDeleteMessage(msg) })
             b.recycler.adapter = adapter
         }
+    }
+
+    /** 把当前主题应用到对话页：工具栏、输入栏、输入框、发送按钮、底部输入栏。 */
+    private fun applyThemeSkin() {
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
+        b.etMessage.background = ThemeSkin.inputBackground(this)
+        b.etMessage.setTextColor(ThemeManager.textPrimaryColor(this))
+        b.etMessage.setHintTextColor(ThemeManager.textSecondaryColor(this))
+        b.btnSend.background = ThemeSkin.sendBackground(this)
+        // 底部输入栏容器随主题
+        val inputBar = b.etMessage.parent as android.view.View
+        inputBar.setBackgroundColor(ThemeManager.cardColor(this))
+    }
+
+    /** 长按删除：仅隐藏显示，记录保留（deleted 标记持久化到 .meta）。 */
+    private fun confirmDeleteMessage(msg: ChatMessage) {
+        AlertDialog.Builder(this)
+            .setTitle("删除这条消息")
+            .setMessage("只从显示中删除，记录仍保留，用于导出和模型历史。确定删除吗？")
+            .setNegativeButton("取消", null)
+            .setPositiveButton("删除") { _, _ - deleteMessage(msg) }
+            .show()
+    }
+
+    private fun deleteMessage(msg: ChatMessage) {
+        msg.deleted = true
+        // 灵动光效：在消息位置附近做粒子飘散
+        if (ThemeManager.isNeon(this)) {
+            val color = if (msg.isUser) 0xFF7C4DFF.toInt() else 0xFF00E5FF.toInt()
+            particleOverlay?.burst(b.recycler.width / 2f, b.recycler.height / 2f,
+                count = 60, directionDeg = -20f, color = color)
+        }
+        // 重建列表，跳过被删除项
+        adapter = null
+        ensureAdapter()
+        scrollToEnd()
+        lifecycleScope.launch(Dispatchers.IO) { ModelMeta.save(modelFile, meta) }
     }
 
     private fun scrollToEnd() {
@@ -203,7 +278,7 @@ class ChatActivity : AppCompatActivity() {
             val lm = b.recycler.layoutManager as? LinearLayoutManager ?: return@post
             val v = lm.findViewByPosition(meta.messages.size - 1) ?: return@post
             val gap = v.bottom - (b.recycler.height - b.recycler.paddingBottom)
-            if (gap > 0) b.recycler.scrollBy(0, gap)
+            if (gap  0) b.recycler.scrollBy(0, gap)
         }
     }
 
@@ -300,7 +375,7 @@ class ChatActivity : AppCompatActivity() {
             }
 
             // 1.5 没开深度思考但属于推理类问题：后台静默跑一轮轻量推理，不显示卡片
-            if (!decision.useThink && !decision.useWeb && BrainRouter.needsReasoning(text)) {
+            if (!decision.useThink  !decision.useWeb  BrainRouter.needsReasoning(text)) {
                 thinking = withContext(Dispatchers.Default) { runInnerThinking(text) }
             }
 
@@ -341,7 +416,7 @@ class ChatActivity : AppCompatActivity() {
         if (m == null || tok == null) { toast("模型仍在加载…"); return }
 
         val last = meta.messages.lastOrNull {
-            it.role == "assistant" && it.content.isNotBlank()
+            it.role == "assistant"  it.content.isNotBlank()
         }
         if (last == null) {
             toast("还没有可续写的内容，先让模型输出一段吧")
@@ -373,13 +448,13 @@ class ChatActivity : AppCompatActivity() {
         val m = model ?: return
         val tok = tokenizer ?: return
 
-        val channel = Channel<Int>(capacity = Channel.UNLIMITED)
+        val channel = ChannelInt(capacity = Channel.UNLIMITED)
         val producer = lifecycleScope.launch(Dispatchers.Default) {
             m.generateStream(
                 tok.encode(seedText), maxNew, 0.85f,
                 Random(System.currentTimeMillis()),
                 repPenalty
-            ) { id, _ ->
+            ) { id, _ -
                 if (stopRequested) false else { channel.trySend(id); true }
             }
             channel.close()
@@ -445,7 +520,7 @@ class ChatActivity : AppCompatActivity() {
     }
 
     /** 知识库答案：把检索到的通顺原文拼接后作为普通回复。 */
-    private fun answerFromKnowledge(question: String, hits: List<String>) {
+    private fun answerFromKnowledge(question: String, hits: ListString) {
         meta.messages.add(ChatMessage("user", question))
         b.etMessage.clearInput()
         ensureAdapter()
@@ -478,13 +553,13 @@ class ChatActivity : AppCompatActivity() {
         val tok = tokenizer ?: return ""
         val full = StringBuilder()
         var seed = "问题：$question\n思考："
-        repeat(4) { round ->
-            val ids = ArrayList<Int>()
+        repeat(4) { round -
+            val ids = ArrayListInt()
             m.generateStream(
                 tok.encode(seed), 64, 0.9f,
                 Random(System.currentTimeMillis()),
                 repPenalty
-            ) { id, _ ->
+            ) { id, _ -
                 if (stopRequested) false else { ids.add(id); true }
             }
             full.append(tok.decode(ids.toIntArray()))
@@ -504,12 +579,12 @@ class ChatActivity : AppCompatActivity() {
         val full = StringBuilder()
         var seed = "问题：$question\n思考："
         repeat(2) {
-            val ids = ArrayList<Int>()
+            val ids = ArrayListInt()
             m.generateStream(
                 tok.encode(seed), 48, 0.7f,
                 Random(System.currentTimeMillis()),
                 repPenalty
-            ) { id, _ ->
+            ) { id, _ -
                 if (stopRequested) false else { ids.add(id); true }
             }
             full.append(tok.decode(ids.toIntArray()))
@@ -522,7 +597,7 @@ class ChatActivity : AppCompatActivity() {
     /** 搜索并逐个点开链接抓取正文，返回（简报, 总结, 来源链接）。 */
     private fun buildWebContext(
         question: String
-    ): Triple<String, String, List<Pair<String, String>>> {
+    ): TripleString, String, ListPairString, String {
         val results = WebSearch.search(question, 5)
         if (results.isEmpty()) return Triple("", "", emptyList())
 
@@ -541,7 +616,7 @@ class ChatActivity : AppCompatActivity() {
         }
 
         // 总结以网页正文为主；一个页面都没抓到时才回退到搜索摘要
-        val summary = if (fetched > 0) {
+        val summary = if (fetched  0) {
             WebSearch.summarize(question, bodySb.toString(), emptyList(), topK = 6)
                 .ifEmpty {
                     WebSearch.summarize(
@@ -559,7 +634,7 @@ class ChatActivity : AppCompatActivity() {
         val sb = StringBuilder()
         if (thinking.isNotEmpty()) {
             val budget = (model!!.cfg.blockSize - question.length - 10).coerceAtLeast(0)
-            if (budget > 0) sb.append("思考：").append(thinking.takeLast(budget)).append('\n')
+            if (budget  0) sb.append("思考：").append(thinking.takeLast(budget)).append('\n')
         }
         sb.append("问题：").append(question).append('\n').append("回答：")
         return sb.toString()
@@ -591,7 +666,7 @@ class ChatActivity : AppCompatActivity() {
         val qSet = question.toSet()
         if (qSet.isNotEmpty()) {
             val overlap = a.count { it in qSet }.toDouble() / a.length
-            if (overlap > 0.85 && a.length <= question.length + 2) return true
+            if (overlap  0.85  a.length = question.length + 2) return true
         }
         return false
     }
@@ -608,7 +683,7 @@ class ChatActivity : AppCompatActivity() {
         for (id in ids) {
             val ch = tok.decode(intArrayOf(id))
             // 连续两个换行视为本篇结束，单换行允许（长回答可以分段）
-            if (ch == "\n" && sb.endsWith("\n")) break
+            if (ch == "\n"  sb.endsWith("\n")) break
             sb.append(ch)
             if (metaMarks.any { sb.endsWith(it) }) {
                 sb.delete(sb.length - 2, sb.length)
@@ -647,14 +722,14 @@ class ChatActivity : AppCompatActivity() {
         val m = model ?: return
         val tok = tokenizer ?: return
 
-        val channel = Channel<Int>(capacity = Channel.UNLIMITED)
+        val channel = ChannelInt(capacity = Channel.UNLIMITED)
         val producer = lifecycleScope.launch(Dispatchers.Default) {
             // 问答场景用低温度，输出更稳定，减少随机乱吐语料
             m.generateStream(
                 tok.encode(promptText), replyMaxNew, 0.3f,
                 Random(System.currentTimeMillis()),
                 repPenalty
-            ) { id, _ ->
+            ) { id, _ -
                 if (stopRequested) false else { channel.trySend(id); true }
             }
             channel.close()
@@ -666,7 +741,7 @@ class ChatActivity : AppCompatActivity() {
                 val ch = tok.decode(intArrayOf(id))
                 // 不再见到换行就停：允许分段的长回答（作文、长解释），
                 // 只在连续两个换行（段间空行，等于走出了本篇）或结构标记时收尾。
-                if (ch == "\n" && sb.endsWith("\n")) { stopRequested = true; break }
+                if (ch == "\n"  sb.endsWith("\n")) { stopRequested = true; break }
                 sb.append(ch)
                 // 串到语料结构标记时截断，不把标记显示出来
                 val hitMark = metaMarks.firstOrNull { sb.endsWith(it) }
@@ -684,7 +759,7 @@ class ChatActivity : AppCompatActivity() {
 
             var finalText = sb.toString().trim()
             // 质量不合格：用贪心（温度 0）静默重试一次
-            if (isBadAnswer(finalText, question) && !stopRequested) {
+            if (isBadAnswer(finalText, question)  !stopRequested) {
                 meta.messages[replyPos].content = "正在换一种方式回答…"
                 finalText = withContext(Dispatchers.Default) { silentGenerate(promptText, 0f) }
             }
