@@ -15,13 +15,17 @@ import com.minillm.trainer.engine.ChatMessage
 import com.minillm.trainer.engine.Markdown
 
 class ChatAdapter(
-    private val items: List<ChatMessage>,
-    private val onLatex: (String) -> Unit = {}
+    allMessages: List<ChatMessage>,
+    private val onLatex: (String) -> Unit = {},
+    private val onLongClick: (ChatMessage) -> Unit = {}
 ) : RecyclerView.Adapter<ChatAdapter.VH>() {
 
     companion object {
         val PAYLOAD_TEXT = "payload_text"
     }
+
+    /** 展示列表：跳过被“显示删除”的消息，原列表引用保留，删除时只改标记。 */
+    private val items: List<ChatMessage> = allMessages.filter { !it.deleted }
 
     private val dotAnimations = HashMap<RecyclerView.ViewHolder, ObjectAnimator>()
 
@@ -39,6 +43,8 @@ class ChatAdapter(
             m.isMath -> bindMath(holder, m)
             else -> bindBubble(holder, m)
         }
+        // 长按删除（仅隐藏显示，记录保留）
+        holder.v.root.setOnLongClickListener { onLongClick(m); true }
     }
 
     override fun onBindViewHolder(holder: VH, position: Int, payloads: MutableList<Any>) {
@@ -62,18 +68,19 @@ class ChatAdapter(
     }
 
     private fun styleBubble(holder: VH, m: ChatMessage) {
+        val ctx = holder.v.root.context
         val lp = holder.v.bubbleBox.layoutParams as LinearLayout.LayoutParams
         when {
             m.isSystem -> {
                 holder.v.bubbleBox.background = null
-                holder.v.tvBubble.setTextColor(0xFF888888.toInt())
+                holder.v.tvBubble.setTextColor(ThemeManager.textSecondaryColor(ctx))
                 holder.v.tvBubble.textSize = 12f
                 lp.gravity = Gravity.CENTER
                 lp.marginStart = 24
                 lp.marginEnd = 24
             }
             m.isUser -> {
-                holder.v.bubbleBox.setBackgroundResource(R.drawable.bg_bubble_user)
+                holder.v.bubbleBox.background = ThemeSkin.userBubbleBackground(ctx)
                 holder.v.tvBubble.setTextColor(0xFFFFFFFF.toInt())
                 holder.v.tvBubble.textSize = 15f
                 lp.gravity = Gravity.END
@@ -81,8 +88,8 @@ class ChatAdapter(
                 lp.marginEnd = 0
             }
             else -> {
-                holder.v.bubbleBox.setBackgroundResource(R.drawable.bg_bubble_assistant)
-                holder.v.tvBubble.setTextColor(0xFF222222.toInt())
+                holder.v.bubbleBox.background = ThemeSkin.assistantBubbleBackground(ctx)
+                holder.v.tvBubble.setTextColor(ThemeManager.textPrimaryColor(ctx))
                 holder.v.tvBubble.textSize = 15f
                 lp.gravity = Gravity.START
                 lp.marginStart = 0
@@ -98,6 +105,10 @@ class ChatAdapter(
         holder.v.bubbleBox.visibility = View.GONE
         holder.v.foldBox.visibility = View.VISIBLE
         cancelDot(holder)
+        // 卡片底与文字按主题着色
+        holder.v.foldBox.background = ThemeSkin.cardBackground(holder.v.root.context)
+        holder.v.tvFoldTitle.setTextColor(ThemeManager.textPrimaryColor(holder.v.root.context))
+        holder.v.tvFoldText.setTextColor(ThemeManager.textSecondaryColor(holder.v.root.context))
 
         holder.v.tvFoldTitle.text = m.foldTitle
         holder.v.ivFoldIcon.setImageResource(
@@ -115,7 +126,7 @@ class ChatAdapter(
                 val tv = TextView(holder.v.root.context).apply {
                     text = "${i + 1}. $title"
                     setBackgroundResource(R.drawable.bg_link_item)
-                    setTextColor(0xFF3D5AFE.toInt())
+                    setTextColor(ThemeManager.primaryColor(context))
                     textSize = 13f
                     maxLines = 2
                     val d = resources.displayMetrics.density
@@ -167,6 +178,9 @@ class ChatAdapter(
         holder.v.foldBox.visibility = View.GONE
         holder.v.mathBox.visibility = View.VISIBLE
         cancelDot(holder)
+        holder.v.mathBox.background = ThemeSkin.cardBackground(holder.v.root.context)
+        holder.v.tvMath.setTextColor(ThemeManager.textPrimaryColor(holder.v.root.context))
+        holder.v.btnLatex.setTextColor(ThemeManager.primaryColor(holder.v.root.context))
         holder.v.tvMath.text = m.content
         holder.v.btnLatex.setOnClickListener { onLatex(m.latex) }
     }
