@@ -1,16 +1,16 @@
-<?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+?xml version="1.0" encoding="utf-8"?
+LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/card"
-    android:orientation="vertical">
+    android:orientation="vertical"
 
-    <View
+    View
         android:layout_width="match_parent"
-        android:layout_height="28dp" />
+        android:layout_height="28dp" /
 
-    <TextView
+    TextView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:paddingHorizontal="22dp"
@@ -18,16 +18,16 @@
         android:text="MiniLLM 训练器"
         android:textColor="@color/textPrimary"
         android:textSize="20sp"
-        android:textStyle="bold" />
+        android:textStyle="bold" /
 
-    <View
+    View
         android:layout_width="match_parent"
         android:layout_height="1dp"
         android:layout_marginHorizontal="16dp"
-        android:background="#F0F1F7" />
+        android:background="#F0F1F7" /
 
-    <!-- 检查更新：红色 -->
-    <LinearLayout
+    !-- 检查更新：红色 --
+    LinearLayout
         android:id="@+id/btnCheckUpdate"
         android:layout_width="match_parent"
         android:layout_height="54dp"
@@ -35,34 +35,34 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
 
-        <View
+        View
             android:layout_width="4dp"
             android:layout_height="28dp"
             android:layout_marginStart="18dp"
             android:background="@drawable/bg_marker"
-            android:backgroundTint="#FF5252" />
+            android:backgroundTint="#FF5252" /
 
-        <ImageView
+        ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="16dp"
             android:contentDescription="检查更新"
             android:src="@drawable/ic_refresh"
-            app:tint="#FF5252" />
+            app:tint="#FF5252" /
 
-        <TextView
+        TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="检查更新"
             android:textColor="@color/textPrimary"
-            android:textSize="16sp" />
-    </LinearLayout>
+            android:textSize="16sp" /
+    /LinearLayout
 
-    <!-- 更新内容：黄色 -->
-    <LinearLayout
+    !-- 更新内容：黄色 --
+    LinearLayout
         android:id="@+id/btnChangelog"
         android:layout_width="match_parent"
         android:layout_height="54dp"
@@ -70,34 +70,69 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
 
-        <View
+        View
             android:layout_width="4dp"
             android:layout_height="28dp"
             android:layout_marginStart="18dp"
             android:background="@drawable/bg_marker"
-            android:backgroundTint="#FFD740" />
+            android:backgroundTint="#FFD740" /
 
-        <ImageView
+        ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="16dp"
             android:contentDescription="更新内容"
             android:src="@drawable/ic_list"
-            app:tint="#FFD740" />
+            app:tint="#FFD740" /
 
-        <TextView
+        TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="更新内容"
             android:textColor="@color/textPrimary"
-            android:textSize="16sp" />
-    </LinearLayout>
+            android:textSize="16sp" /
+    /LinearLayout
 
-    <!-- 帮助文档：蓝色 -->
-    <LinearLayout
+    !-- 设置：紫色 --
+    LinearLayout
+        android:id="@+id/btnSettings"
+        android:layout_width="match_parent"
+        android:layout_height="54dp"
+        android:background="?attr/selectableItemBackground"
+        android:clickable="true"
+        android:focusable="true"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+
+        View
+            android:layout_width="4dp"
+            android:layout_height="28dp"
+            android:layout_marginStart="18dp"
+            android:background="@drawable/bg_marker"
+            android:backgroundTint="#A05CFF" /
+
+        ImageView
+            android:layout_width="24dp"
+            android:layout_height="24dp"
+            android:layout_marginStart="16dp"
+            android:contentDescription="设置"
+            android:src="@drawable/ic_settings"
+            app:tint="#A05CFF" /
+
+        TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:text="设置"
+            android:textColor="@color/textPrimary"
+            android:textSize="16sp" /
+    /LinearLayout
+
+    !-- 帮助文档：蓝色 --
+    LinearLayout
         android:id="@+id/btnHelp"
         android:layout_width="match_parent"
         android:layout_height="54dp"
@@ -105,29 +140,29 @@
         android:clickable="true"
         android:focusable="true"
         android:gravity="center_vertical"
-        android:orientation="horizontal">
+        android:orientation="horizontal"
 
-        <View
+        View
             android:layout_width="4dp"
             android:layout_height="28dp"
             android:layout_marginStart="18dp"
             android:background="@drawable/bg_marker"
-            android:backgroundTint="#448AFF" />
+            android:backgroundTint="#448AFF" /
 
-        <ImageView
+        ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
             android:layout_marginStart="16dp"
             android:contentDescription="帮助文档"
             android:src="@drawable/ic_help"
-            app:tint="#448AFF" />
+            app:tint="#448AFF" /
 
-        <TextView
+        TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="14dp"
             android:text="帮助文档"
             android:textColor="@color/textPrimary"
-            android:textSize="16sp" />
-    </LinearLayout>
-</LinearLayout>
+            android:textSize="16sp" /
+    /LinearLayout
+/LinearLayout

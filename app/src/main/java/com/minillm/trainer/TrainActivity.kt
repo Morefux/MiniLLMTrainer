@@ -29,20 +29,31 @@ class TrainActivity : AppCompatActivity() {
     private val logBuilder = StringBuilder()
 
     private val pickCorpus =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -
             if (uri != null) loadCorpus(uri)
         }
 
     private val createModel =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri -
             if (uri != null) exportModel(uri)
         }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ThemeManager.applyWindow(this)
         b = ActivityTrainBinding.inflate(layoutInflater)
         setContentView(b.root)
         b.root.setupTapToClearFocus()
+        // 灵动光效：按压光斑挂在日志面板、模型/语料/训练卡片上 + 进度条粒子汇聚
+        if (ThemeManager.isNeon(this)) {
+            GlowOverlayView.attach(b.root as android.view.ViewGroup,
+                b.logScroll, b.cardModel, b.cardCorpus, b.cardTrain)
+            b.progress.visibility = android.view.View.GONE
+            b.neonProgress.visibility = android.view.View.VISIBLE
+        } else {
+            b.progress.visibility = android.view.View.VISIBLE
+            b.neonProgress.visibility = android.view.View.GONE
+        }
 
         val path = intent.getStringExtra(EXTRA_PATH)
         if (path == null) { finish(); return }
@@ -61,7 +72,7 @@ class TrainActivity : AppCompatActivity() {
 
         meta = ModelMeta.load(modelFile)
         b.swFluency.isChecked = meta.fluencyEnabled
-        b.swFluency.setOnCheckedChangeListener { _, checked ->
+        b.swFluency.setOnCheckedChangeListener { _, checked -
             meta.fluencyEnabled = checked
             ModelMeta.save(modelFile, meta)
         }
@@ -75,10 +86,10 @@ class TrainActivity : AppCompatActivity() {
     /** 把毫秒格式化成“x秒”或“x分xx秒”（全程用 Long，避免大数值转 Int 溢出）。 */
     private fun formatDuration(ms: Long): String {
         val totalSec = ms / 1000
-        if (totalSec <= 0) return "0秒"
+        if (totalSec = 0) return "0秒"
         val m = totalSec / 60
         val s = totalSec % 60
-        return if (m > 0) "%d分%02d秒".format(m, s) else "%d秒".format(s)
+        return if (m  0) "%d分%02d秒".format(m, s) else "%d秒".format(s)
     }
 
     private fun renderLog(text: String) {
@@ -91,12 +102,12 @@ class TrainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    TrainingManager.logs.collect { lines ->
+                    TrainingManager.logs.collect { lines -
                         renderLog(lines.joinToString("\n"))
                     }
                 }
                 launch {
-                    TrainingManager.state.collect { st ->
+                    TrainingManager.state.collect { st -
                         if (st == null || st.path != modelFile.absolutePath) {
                             updateIdleButtons()
                             return@collect
@@ -113,14 +124,14 @@ class TrainActivity : AppCompatActivity() {
                             b.btnTrain.isEnabled = true
                             b.btnStop.isEnabled = false
                             when {
-                                st.done -> {
+                                st.done - {
                                     b.tvTrainStatus.text =
                                         "训练结束，最终 loss=%.4f".format(st.loss)
                                     b.btnEnterChat.visibility = android.view.View.VISIBLE
                                 }
-                                st.error.isNotEmpty() ->
+                                st.error.isNotEmpty() -
                                     b.tvTrainStatus.text = "训练出错：${st.error}"
-                                else -> b.tvTrainStatus.text = "已停止 | 点开始训练可继续"
+                                else - b.tvTrainStatus.text = "已停止 | 点开始训练可继续"
                             }
                         }
                     }
@@ -201,7 +212,7 @@ class TrainActivity : AppCompatActivity() {
                 }
                 corpusText = text
                 val added = tok.addCharacters(text)
-                if (added > 0) {
+                if (added  0) {
                     m.resizeVocab(tok.vocabSize, Random(System.currentTimeMillis()))
                     toast("词表新增 $added 个字符，已扩容到 V=${tok.vocabSize}")
                 }
@@ -226,7 +237,7 @@ class TrainActivity : AppCompatActivity() {
         val steps = b.etSteps.text.toString().toIntOrNull() ?: return toast("步数无效")
         val batchSize = b.etBatch.text.toString().toIntOrNull() ?: return toast("Batch 无效")
         val lr = b.etLr.text.toString().toFloatOrNull() ?: return toast("学习率无效")
-        if (data.size <= m.cfg.blockSize + 1) return toast("语料太短，需要比上下文长度更长")
+        if (data.size = m.cfg.blockSize + 1) return toast("语料太短，需要比上下文长度更长")
         if (TrainingManager.isRunning) return toast("已有模型正在训练")
 
         TrainingManager.start(

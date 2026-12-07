@@ -1,73 +1,83 @@
-<?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+?xml version="1.0" encoding="utf-8"?
+manifest xmlns:android="http://schemas.android.com/apk/res/android"
 
-    <uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <!-- 自更新下载 APK 后调起安装需要 -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
-    <!-- 老设备兼容；Android 10+ 改用系统文件选择器(SAF)自选保存位置，无需存储权限 -->
-    <uses-permission
+    uses-permission android:name="android.permission.INTERNET" /
+    uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" /
+    uses-permission android:name="android.permission.FOREGROUND_SERVICE" /
+    !-- 自更新下载 APK 后调起安装需要 --
+    uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" /
+    !-- 老设备兼容；Android 10+ 改用系统文件选择器(SAF)自选保存位置，无需存储权限 --
+    uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
-        android:maxSdkVersion="28" />
+        android:maxSdkVersion="28" /
 
-    <application
+    application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:usesCleartextTraffic="true"
-        android:theme="@style/Theme.MiniLLM">
+        android:theme="@style/Theme.MiniLLM"
 
-        <activity
+        activity
             android:name=".SplashActivity"
             android:exported="true"
-            android:theme="@style/Theme.Splash">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
+            android:theme="@style/Theme.Splash"
+            intent-filter
+                action android:name="android.intent.action.MAIN" /
+                category android:name="android.intent.category.LAUNCHER" /
+            /intent-filter
+        /activity
 
-        <activity
+        activity
             android:name=".HomeActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
 
-        <activity
+        activity
             android:name=".TrainActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
 
-        <activity
+        activity
             android:name=".ChatActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
 
-        <activity
+        activity
             android:name=".ChangelogActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
 
-        <activity
+        activity
             android:name=".HelpActivity"
             android:exported="false"
-            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" />
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
 
-        <service
+        activity
+            android:name=".SettingsActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
+
+        activity
+            android:name=".ThemeActivity"
+            android:exported="false"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden" /
+
+        service
             android:name=".TrainingService"
-            android:exported="false" />
+            android:exported="false" /
 
-        <provider
+        provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
             android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
+            android:grantUriPermissions="true"
+            meta-data
                 android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-    </application>
+                android:resource="@xml/file_paths" /
+        /provider
+    /application
 
-</manifest>
+/manifest
