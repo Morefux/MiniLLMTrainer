@@ -4,7 +4,9 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bg">
+    android:background="@color/bg"
+    android:clipChildren="false"
+    android:clipToPadding="false">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
@@ -23,12 +25,16 @@
         android:padding="12dp" />
 
     <LinearLayout
+        android:id="@+id/inputBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="#FFFFFF"
+        android:layout_marginHorizontal="9dp"
+        android:layout_marginBottom="9dp"
+        android:background="@color/card"
+        android:elevation="5dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="8dp">
+        android:padding="7dp">
 
         <EditText
             android:id="@+id/etMessage"
@@ -50,5 +56,53 @@
             android:layout_marginStart="8dp"
             android:background="@drawable/bg_send"
             android:src="@drawable/ic_send" />
+    </LinearLayout>
+
+    <!-- 多选模式底栏：全选 + 删除（最底部） -->
+    <LinearLayout
+        android:id="@+id/selectBar"
+        android:layout_width="match_parent"
+        android:layout_height="58dp"
+        android:background="@color/card"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="16dp"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvSelectCount"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:text="已选 0 条"
+            android:textColor="@color/textPrimary"
+            android:textSize="14sp" />
+
+        <TextView
+            android:id="@+id/btnSelectAll"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingHorizontal="14dp"
+            android:paddingVertical="10dp"
+            android:text="全选"
+            android:textColor="@color/primary"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnSelectDelete"
+            style="@style/Widget.MaterialComponents.Button"
+            android:layout_width="wrap_content"
+            android:layout_height="42dp"
+            android:layout_marginStart="6dp"
+            android:backgroundTint="#E5484D"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingHorizontal="22dp"
+            android:text="删除"
+            android:textColor="#FFFFFF"
+            android:textSize="14sp" />
     </LinearLayout>
 </LinearLayout>

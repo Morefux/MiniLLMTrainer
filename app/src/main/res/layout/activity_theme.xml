@@ -1,66 +1,93 @@
-?xml version="1.0" encoding="utf-8"?
-LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
+    android:orientation="vertical">
 
-    com.google.android.material.appbar.MaterialToolbar
+    <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
         android:layout_width="match_parent"
         android:layout_height="?attr/actionBarSize"
         android:background="@color/primary"
         app:navigationIcon="@drawable/ic_back"
-        app:titleTextColor="#FFFFFF" /
+        app:titleTextColor="#FFFFFF" />
 
-    LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:orientation="vertical"
-        android:padding="16dp"
+        android:fillViewport="true">
 
-        !-- 深色模式开关 --
-        LinearLayout
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="16dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:orientation="vertical"
+            android:padding="12dp">
 
-            LinearLayout
-                android:layout_width="0dp"
+            <!-- 深色模式开关 -->
+            <LinearLayout
+                android:id="@+id/cardDarkMode"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:orientation="vertical"
+                android:background="@drawable/bg_glass_card"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:padding="16dp">
 
-                TextView
-                    android:id="@+id/tvDarkTitle"
-                    android:layout_width="wrap_content"
+                <LinearLayout
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="深色模式"
-                    android:textColor="@color/textPrimary"
-                    android:textSize="16sp"
-                    android:textStyle="bold" /
+                    android:layout_weight="1"
+                    android:orientation="vertical">
 
-                TextView
-                    android:id="@+id/tvDarkDesc"
+                    <TextView
+                        android:id="@+id/tvDarkTitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="深色模式"
+                        android:textColor="@color/textPrimary"
+                        android:textSize="16sp"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/tvDarkDesc"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="3dp"
+                        android:text="叠加在当前主题上生效"
+                        android:textColor="@color/textSecondary"
+                        android:textSize="13sp" />
+                </LinearLayout>
+
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/swDark"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="2dp"
-                    android:text="开启后三套主题都会变成深色底"
-                    android:textColor="@color/textSecondary"
-                    android:textSize="13sp" /
-            /LinearLayout
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
 
-            com.google.android.material.switchmaterial.SwitchMaterial
-                android:id="@+id/switchDark"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content" /
-        /LinearLayout
+            <!-- 默认主题 -->
+            <include
+                android:id="@+id/cardDefault"
+                layout="@layout/item_theme_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
 
-        androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerThemes"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" /
-    /LinearLayout
-/LinearLayout
+            <!-- 液态玻璃 -->
+            <include
+                android:id="@+id/cardGlass"
+                layout="@layout/item_theme_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+
+            <!-- 灵动光效 -->
+            <include
+                android:id="@+id/cardNeon"
+                layout="@layout/item_theme_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>
