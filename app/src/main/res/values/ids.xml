@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 灵动光效：弹窗光斑覆盖层的标记 id -->
+    <item name="glow_overlay_tag" type="id" />
+</resources>
