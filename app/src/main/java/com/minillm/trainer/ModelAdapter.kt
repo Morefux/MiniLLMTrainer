@@ -33,6 +33,26 @@ class ModelAdapter(
     override fun onBindViewHolder(holder: VH, position: Int) {
         val e = items[position]
         with(holder.b) {
+            // 卡片与文字跟随当前主题：玻璃主题用半透明磨砂底 + 白细边
+            val ctx = holder.b.root.context
+            if (root is com.google.android.material.card.MaterialCardView) {
+                root.setCardBackgroundColor(ThemeManager.cardColor(ctx))
+                root.strokeColor = ThemeSkin.strokeColor(ctx)
+            } else {
+                (root as androidx.cardview.widget.CardView)
+                    .setCardBackgroundColor(ThemeManager.cardColor(ctx))
+            }
+            tvName.setTextColor(ThemeManager.textPrimaryColor(ctx))
+            tvCfg.setTextColor(ThemeManager.textSecondaryColor(ctx))
+            tvMeta.setTextColor(ThemeManager.textSecondaryColor(ctx))
+            // 训练圆环与“正在训练”字样跟着主题色，深色主题下不再是一圈浅灰 + 蓝字
+            ringProgress.progressDrawable = ThemeSkin.ringProgress(ctx)
+            val primary = ThemeManager.primaryColor(ctx)
+            tvTrainingTop.setTextColor(primary)
+            tvTrainingBottom.setTextColor(primary)
+            btnEnterChat.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(primary)
+            ThemeSkin.roundButton(btnEnterChat, 12f)
             tvName.text = e.name
             tvAvatar.text = e.name.trim().firstOrNull()?.toString() ?: "模"
             tvCfg.text = e.config?.let {
@@ -66,6 +86,14 @@ class ModelAdapter(
     fun submit(items: List<ModelEntry>) {
         this.items = items
         notifyDataSetChanged()
+    }
+
+    /** 删除单条：走移除动画，下面模型顺势向上挤。 */
+    fun removeAt(index: Int) {
+        if (index !in items.indices) return
+        items = items.toMutableList().also { it.removeAt(index) }
+        notifyItemRemoved(index)
+        if (index < items.size) notifyItemRangeChanged(index, items.size - index)
     }
 
     /** 同步后台训练状态；path 为空表示当前没有训练。 */

@@ -29,12 +29,12 @@ class TrainActivity : AppCompatActivity() {
     private val logBuilder = StringBuilder()
 
     private val pickCorpus =
-        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
             if (uri != null) loadCorpus(uri)
         }
 
     private val createModel =
-        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri -
+        registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
             if (uri != null) exportModel(uri)
         }
 
@@ -54,6 +54,7 @@ class TrainActivity : AppCompatActivity() {
             b.progress.visibility = android.view.View.VISIBLE
             b.neonProgress.visibility = android.view.View.GONE
         }
+        applyThemeSkin()
 
         val path = intent.getStringExtra(EXTRA_PATH)
         if (path == null) { finish(); return }
@@ -72,7 +73,7 @@ class TrainActivity : AppCompatActivity() {
 
         meta = ModelMeta.load(modelFile)
         b.swFluency.isChecked = meta.fluencyEnabled
-        b.swFluency.setOnCheckedChangeListener { _, checked -
+        b.swFluency.setOnCheckedChangeListener { _, checked ->
             meta.fluencyEnabled = checked
             ModelMeta.save(modelFile, meta)
         }
@@ -81,15 +82,47 @@ class TrainActivity : AppCompatActivity() {
         loadModel()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // 主题切换后返回训练页时即时重着色
+        ThemeManager.applyWindow(this)
+        applyThemeSkin()
+    }
+
+    /** 训练页三张卡片、日志面板、文字统一跟随当前主题。 */
+    private fun applyThemeSkin() {
+        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        ThemeManager.applyRootBackground(b.root)
+        // 三张卡片统一用当前主题的卡片色
+        val cardColor = ThemeManager.cardColor(this)
+        b.cardModel.setCardBackgroundColor(cardColor)
+        b.cardCorpus.setCardBackgroundColor(cardColor)
+        b.cardTrain.setCardBackgroundColor(cardColor)
+        val textP = ThemeManager.textPrimaryColor(this)
+        val textS = ThemeManager.textSecondaryColor(this)
+        b.tvModelInfo.setTextColor(textS)
+        b.tvCorpusInfo.setTextColor(textS)
+        b.tvTrainStatus.setTextColor(textS)
+        b.swFluency.setTextColor(textP)
+        b.tvLog.setTextColor(0xFFC9D4FF.toInt())
+        b.logScroll.background = ThemeSkin.logBackground(this)
+        b.btnTrain.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            ThemeManager.primaryColor(this))
+        b.btnEnterChat.backgroundTintList = android.content.res.ColorStateList.valueOf(
+            ThemeManager.primaryColor(this))
+        ThemeSkin.roundButton(b.btnTrain)
+        ThemeSkin.roundButton(b.btnEnterChat)
+    }
+
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()
 
     /** 把毫秒格式化成“x秒”或“x分xx秒”（全程用 Long，避免大数值转 Int 溢出）。 */
     private fun formatDuration(ms: Long): String {
         val totalSec = ms / 1000
-        if (totalSec = 0) return "0秒"
+        if (totalSec <= 0) return "0秒"
         val m = totalSec / 60
         val s = totalSec % 60
-        return if (m  0) "%d分%02d秒".format(m, s) else "%d秒".format(s)
+        return if (m > 0) "%d分%02d秒".format(m, s) else "%d秒".format(s)
     }
 
     private fun renderLog(text: String) {
@@ -102,17 +135,19 @@ class TrainActivity : AppCompatActivity() {
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 launch {
-                    TrainingManager.logs.collect { lines -
+                    TrainingManager.logs.collect { lines ->
                         renderLog(lines.joinToString("\n"))
                     }
                 }
                 launch {
-                    TrainingManager.state.collect { st -
+                    TrainingManager.state.collect { st ->
                         if (st == null || st.path != modelFile.absolutePath) {
                             updateIdleButtons()
                             return@collect
                         }
                         b.progress.progress = st.progress
+                        // 灵动光效进度条同步进度（之前只给系统条赋值，灵动条永远停在 0）
+                        b.neonProgress.setProgress(st.progress)
                         if (st.running) {
                             b.tvTrainStatus.text =
                                 if (st.step == 0) "正在计算第 1 步（首次初始化，请稍候）…"
@@ -124,14 +159,14 @@ class TrainActivity : AppCompatActivity() {
                             b.btnTrain.isEnabled = true
                             b.btnStop.isEnabled = false
                             when {
-                                st.done - {
+                                st.done -> {
                                     b.tvTrainStatus.text =
                                         "训练结束，最终 loss=%.4f".format(st.loss)
                                     b.btnEnterChat.visibility = android.view.View.VISIBLE
                                 }
-                                st.error.isNotEmpty() -
+                                st.error.isNotEmpty() ->
                                     b.tvTrainStatus.text = "训练出错：${st.error}"
-                                else - b.tvTrainStatus.text = "已停止 | 点开始训练可继续"
+                                else -> b.tvTrainStatus.text = "已停止 | 点开始训练可继续"
                             }
                         }
                     }
@@ -212,7 +247,7 @@ class TrainActivity : AppCompatActivity() {
                 }
                 corpusText = text
                 val added = tok.addCharacters(text)
-                if (added  0) {
+                if (added > 0) {
                     m.resizeVocab(tok.vocabSize, Random(System.currentTimeMillis()))
                     toast("词表新增 $added 个字符，已扩容到 V=${tok.vocabSize}")
                 }
@@ -237,7 +272,7 @@ class TrainActivity : AppCompatActivity() {
         val steps = b.etSteps.text.toString().toIntOrNull() ?: return toast("步数无效")
         val batchSize = b.etBatch.text.toString().toIntOrNull() ?: return toast("Batch 无效")
         val lr = b.etLr.text.toString().toFloatOrNull() ?: return toast("学习率无效")
-        if (data.size = m.cfg.blockSize + 1) return toast("语料太短，需要比上下文长度更长")
+        if (data.size <= m.cfg.blockSize + 1) return toast("语料太短，需要比上下文长度更长")
         if (TrainingManager.isRunning) return toast("已有模型正在训练")
 
         TrainingManager.start(
