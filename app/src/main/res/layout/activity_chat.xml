@@ -4,9 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical"
-    android:background="@color/bg"
-    android:clipChildren="false"
-    android:clipToPadding="false">
+    android:background="@color/bg">
 
     <com.google.android.material.appbar.MaterialToolbar
         android:id="@+id/toolbar"
@@ -28,13 +26,10 @@
         android:id="@+id/inputBar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="9dp"
-        android:layout_marginBottom="9dp"
         android:background="@color/card"
-        android:elevation="5dp"
         android:gravity="center_vertical"
         android:orientation="horizontal"
-        android:padding="7dp">
+        android:padding="8dp">
 
         <EditText
             android:id="@+id/etMessage"
