@@ -363,10 +363,12 @@ class HomeActivity : AppCompatActivity() {
                     val L = binding.etL.text.toString().toInt()
                     val C = binding.etC.text.toString().toInt()
                     val H = binding.etH.text.toString().toInt()
+                    val divergence = binding.etDivergence.text.toString().toInt()
                     require(T in 8..512 && L in 1..128 && C in 16..512 && H in 1..8 && C % H == 0) {
                         "参数范围：T 8-512，L 1-128，C 16-512，H 1-8，且 C 能被 H 整除"
                     }
-                    val entry = repo.createBlank(name, T, L, C, H)
+                    require(divergence in 0..100) { "思维发散请输入 0-100：越低越贴近续写，越高越发散" }
+                    val entry = repo.createBlank(name, T, L, C, H, divergence)
                     refresh()
                     openModel(entry)
                 } catch (e: Exception) {

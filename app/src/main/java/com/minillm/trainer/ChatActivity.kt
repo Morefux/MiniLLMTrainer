@@ -511,7 +511,7 @@ class ChatActivity : AppCompatActivity() {
         val channel = Channel<Int>(capacity = Channel.UNLIMITED)
         val producer = lifecycleScope.launch(Dispatchers.Default) {
             m.generateStream(
-                tok.encode(seedText), maxNew, 0.85f,
+                tok.encode(seedText), maxNew, m.cfg.samplingTemperature(0.85f),
                 Random(System.currentTimeMillis()),
                 repPenalty
             ) { id, _ ->
@@ -616,7 +616,7 @@ class ChatActivity : AppCompatActivity() {
         repeat(4) { round ->
             val ids = ArrayList<Int>()
             m.generateStream(
-                tok.encode(seed), 64, 0.9f,
+                tok.encode(seed), 64, m.cfg.samplingTemperature(0.9f),
                 Random(System.currentTimeMillis()),
                 repPenalty
             ) { id, _ ->
@@ -641,7 +641,7 @@ class ChatActivity : AppCompatActivity() {
         repeat(2) {
             val ids = ArrayList<Int>()
             m.generateStream(
-                tok.encode(seed), 48, 0.7f,
+                tok.encode(seed), 48, m.cfg.samplingTemperature(0.7f),
                 Random(System.currentTimeMillis()),
                 repPenalty
             ) { id, _ ->
@@ -786,7 +786,7 @@ class ChatActivity : AppCompatActivity() {
         val producer = lifecycleScope.launch(Dispatchers.Default) {
             // 问答场景用低温度，输出更稳定，减少随机乱吐语料
             m.generateStream(
-                tok.encode(promptText), replyMaxNew, 0.3f,
+                tok.encode(promptText), replyMaxNew, m.cfg.samplingTemperature(0.3f),
                 Random(System.currentTimeMillis()),
                 repPenalty
             ) { id, _ ->

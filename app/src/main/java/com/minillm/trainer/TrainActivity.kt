@@ -209,8 +209,8 @@ class TrainActivity : AppCompatActivity() {
         val nParams = m.params.sumOf { it.size }
         val lines = listOf(
             "模型已训练完成",
-            "配置：V=%d T=%d L=%d C=%d H=%d".format(
-                c.vocabSize, c.blockSize, c.nLayer, c.nEmbd, c.nHead),
+            "配置：V=%d T=%d L=%d C=%d H=%d 发散=%d".format(
+                c.vocabSize, c.blockSize, c.nLayer, c.nEmbd, c.nHead, c.divergence),
             "参数量：$nParams",
             if (meta.finalLoss.isNaN()) "最终 loss：无记录（外部导入模型）"
             else "最终 loss：%.4f".format(meta.finalLoss)
@@ -231,8 +231,8 @@ class TrainActivity : AppCompatActivity() {
     private fun showModelInfo() {
         val m = model ?: return
         val c = m.cfg
-        b.tvModelInfo.text = "V=%d  T=%d  L=%d  C=%d  H=%d".format(
-            c.vocabSize, c.blockSize, c.nLayer, c.nEmbd, c.nHead)
+        b.tvModelInfo.text = "V=%d  T=%d  L=%d  C=%d  H=%d  发散=%d".format(
+            c.vocabSize, c.blockSize, c.nLayer, c.nEmbd, c.nHead, c.divergence)
     }
 
     private fun loadCorpus(uri: Uri) {
