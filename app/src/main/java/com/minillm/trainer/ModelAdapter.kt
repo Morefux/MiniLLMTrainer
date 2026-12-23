@@ -45,14 +45,6 @@ class ModelAdapter(
             tvName.setTextColor(ThemeManager.textPrimaryColor(ctx))
             tvCfg.setTextColor(ThemeManager.textSecondaryColor(ctx))
             tvMeta.setTextColor(ThemeManager.textSecondaryColor(ctx))
-            // 训练圆环与“正在训练”字样跟着主题色，深色主题下不再是一圈浅灰 + 蓝字
-            ringProgress.progressDrawable = ThemeSkin.ringProgress(ctx)
-            val primary = ThemeManager.primaryColor(ctx)
-            tvTrainingTop.setTextColor(primary)
-            tvTrainingBottom.setTextColor(primary)
-            btnEnterChat.backgroundTintList =
-                android.content.res.ColorStateList.valueOf(primary)
-            ThemeSkin.roundButton(btnEnterChat, 12f)
             tvName.text = e.name
             tvAvatar.text = e.name.trim().firstOrNull()?.toString() ?: "模"
             tvCfg.text = e.config?.let {

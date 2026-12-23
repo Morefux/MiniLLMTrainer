@@ -58,7 +58,6 @@ class ThemeActivity : AppCompatActivity() {
         card.tvThemeName.text = cfg.name
         card.tvThemeDesc.text = cfg.desc
         card.btnThemeAction.text = "应用"
-        card.preview.setTheme(id)
         card.root.setOnClickListener { applyTheme(id) }
         card.btnThemeAction.setOnClickListener { applyTheme(id) }
     }
@@ -84,7 +83,7 @@ class ThemeActivity : AppCompatActivity() {
     private fun applyThemeSkin() {
         val textP = ThemeManager.textPrimaryColor(this)
         val textS = ThemeManager.textSecondaryColor(this)
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
         ThemeManager.applyRootBackground(b.root)
         b.cardDarkMode.background = ThemeSkin.cardBackground(this)
         b.tvDarkTitle.setTextColor(textP)
@@ -97,23 +96,10 @@ class ThemeActivity : AppCompatActivity() {
             card.tvThemeDesc.setTextColor(textS)
             card.tvThemeSelected.setTextColor(ThemeManager.accentColor(this))
         }
-        val dark = ThemeManager.darkMode(this)
-        b.cardDefault.preview.setTheme(ThemeManager.DEFAULT, dark)
-        b.cardGlass.preview.setTheme(ThemeManager.LIQUID_GLASS, dark)
-        b.cardNeon.preview.setTheme(ThemeManager.NEON_GLOW, dark)
-    }
-
-    /** 应用按钮改成和主题色同色系的小胶囊；选中时用强调色。 */
-    private fun styleAction(card: com.minillm.trainer.databinding.ItemThemeCardBinding, selected: Boolean) {
-        val color = if (selected) ThemeManager.accentColor(this) else ThemeManager.primaryColor(this)
-        val csl = android.content.res.ColorStateList.valueOf(color)
-        (card.btnThemeAction as? com.google.android.material.button.MaterialButton)?.strokeColor = csl
-        card.btnThemeAction.setTextColor(color)
     }
 
     private fun markSelected(card: com.minillm.trainer.databinding.ItemThemeCardBinding, selected: Boolean) {
         card.tvThemeSelected.visibility = if (selected) android.view.View.VISIBLE else android.view.View.GONE
         card.btnThemeAction.text = if (selected) "使用中" else "应用"
-        styleAction(card, selected)
     }
 }

@@ -369,9 +369,6 @@ class ChatAdapter(
 
     private fun bindDot(holder: VH, m: ChatMessage) {
         cancelDot(holder)
-        // 圆点跟着主题强调色，深色气泡上也看得清
-        holder.v.typingDot.backgroundTintList = android.content.res.ColorStateList.valueOf(
-            ThemeManager.accentColor(holder.v.root.context))
         if (m.typing) {
             holder.v.typingDot.visibility = View.VISIBLE
             val anim = android.animation.ObjectAnimator.ofFloat(

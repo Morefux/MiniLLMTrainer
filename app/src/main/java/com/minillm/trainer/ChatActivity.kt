@@ -160,8 +160,8 @@ class ChatActivity : AppCompatActivity() {
     /** 把当前主题应用到对话页：工具栏、输入栏、输入框、发送按钮、多选底栏。 */
     private fun applyThemeSkin() {
         ThemeManager.applyRootBackground(b.root)
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
-        b.inputBar.background = ThemeSkin.inputDockBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
+        b.inputBar.setBackgroundColor(ThemeManager.cardColor(this))
         b.etMessage.background = ThemeSkin.inputBackground(this)
         b.etMessage.setTextColor(ThemeManager.textPrimaryColor(this))
         b.etMessage.setHintTextColor(ThemeManager.textSecondaryColor(this))
@@ -170,7 +170,6 @@ class ChatActivity : AppCompatActivity() {
         b.selectBar.setBackgroundColor(ThemeManager.cardColor(this))
         b.tvSelectCount.setTextColor(ThemeManager.textPrimaryColor(this))
         b.btnSelectAll.setTextColor(ThemeManager.primaryColor(this))
-        ThemeSkin.roundButton(b.btnSelectDelete, 13f)
     }
 
     private fun onMenuItem(item: MenuItem): Boolean = when (item.itemId) {

@@ -91,13 +91,13 @@ class TrainActivity : AppCompatActivity() {
 
     /** 训练页三张卡片、日志面板、文字统一跟随当前主题。 */
     private fun applyThemeSkin() {
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
         ThemeManager.applyRootBackground(b.root)
-        // 三张卡片统一用当前主题的卡片色
-        val cardColor = ThemeManager.cardColor(this)
-        b.cardModel.setCardBackgroundColor(cardColor)
-        b.cardCorpus.setCardBackgroundColor(cardColor)
-        b.cardTrain.setCardBackgroundColor(cardColor)
+        // 三张卡片统一用主题卡片底：液态玻璃下是磨砂渐变 + 白细边
+        val cardBg = ThemeSkin.cardBackground(this)
+        b.cardModel.background = cardBg
+        b.cardCorpus.background = ThemeSkin.cardBackground(this)
+        b.cardTrain.background = ThemeSkin.cardBackground(this)
         val textP = ThemeManager.textPrimaryColor(this)
         val textS = ThemeManager.textSecondaryColor(this)
         b.tvModelInfo.setTextColor(textS)
@@ -110,8 +110,6 @@ class TrainActivity : AppCompatActivity() {
             ThemeManager.primaryColor(this))
         b.btnEnterChat.backgroundTintList = android.content.res.ColorStateList.valueOf(
             ThemeManager.primaryColor(this))
-        ThemeSkin.roundButton(b.btnTrain)
-        ThemeSkin.roundButton(b.btnEnterChat)
     }
 
     private fun toast(msg: String) = Toast.makeText(this, msg, Toast.LENGTH_SHORT).show()

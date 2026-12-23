@@ -138,22 +138,10 @@ object ThemeManager {
             android.graphics.drawable.GradientDrawable.Orientation.TL_BR, colors)
     }
 
-    /** 给页面根布局上底：液态玻璃用渐变，灵动光效用深蓝夜空渐变，其它主题用纯色。 */
+    /** 给页面根布局上底：液态玻璃用渐变，其它主题用纯色，避免文字区域和背景两种画风。 */
     fun applyRootBackground(view: android.view.View) {
-        val ctx = view.context
-        val g = glassGradient(ctx)
-        if (g != null) {
-            view.background = g
-            return
-        }
-        if (isNeon(ctx)) {
-            view.background = android.graphics.drawable.GradientDrawable(
-                android.graphics.drawable.GradientDrawable.Orientation.TL_BR,
-                if (darkMode(ctx)) intArrayOf(0xFF0A0E1B.toInt(), 0xFF05070D.toInt())
-                else intArrayOf(0xFF121B36.toInt(), 0xFF070A14.toInt()))
-            return
-        }
-        view.setBackgroundColor(bgColor(ctx))
+        val g = glassGradient(view.context)
+        if (g != null) view.background = g else view.setBackgroundColor(bgColor(view.context))
     }
 
     /**
@@ -163,29 +151,15 @@ object ThemeManager {
     fun applyWindow(activity: Activity) {
         val bg = bgColor(activity)
         activity.window.decorView.setBackgroundColor(bg)
-        // 状态栏跟工具栏渐变的顶端取同一个色，顶部不再出现一道突兀的深色条
-        activity.window.statusBarColor = toolbarTopColor(activity)
+        activity.window.statusBarColor = primaryDarkColor(activity)
         activity.window.navigationBarColor = bg
-        val lightBg = themeId(activity) != NEON_GLOW && !darkMode(activity)
+        val darkText = themeId(activity) != NEON_GLOW && !darkMode(activity)
         var flags = activity.window.decorView.systemUiVisibility
-        // 状态栏图标：顶部是彩色渐变，统一用白色图标
-        flags = flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
-        // 底部导航栏图标：浅色页面用深色图标，深色页面用白色图标
-        flags = if (lightBg) {
-            flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        flags = if (darkText) {
+            flags or android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
         } else {
-            flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv()
+            flags and android.view.View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR.inv()
         }
         activity.window.decorView.systemUiVisibility = flags
-    }
-
-    /** 工具栏渐变顶端颜色（同时用作状态栏色）。 */
-    fun toolbarTopColor(context: Context): Int {
-        val dark = darkMode(context)
-        return when (themeId(context)) {
-            NEON_GLOW -> 0xFF8E5CFF.toInt()
-            LIQUID_GLASS -> if (dark) 0xFF33456B.toInt() else 0xFF7FAEFF.toInt()
-            else -> if (dark) 0xFF4A63FF.toInt() else 0xFF6B84FF.toInt()
-        }
     }
 }

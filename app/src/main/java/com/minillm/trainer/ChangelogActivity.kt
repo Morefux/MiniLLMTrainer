@@ -29,7 +29,7 @@ class ChangelogActivity : AppCompatActivity() {
 
     private fun applyThemeSkin() {
         ThemeManager.applyRootBackground(b.root)
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
         b.tvDoc.setTextColor(ThemeManager.textPrimaryColor(this))
     }
 }

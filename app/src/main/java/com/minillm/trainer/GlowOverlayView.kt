@@ -41,8 +41,6 @@ class GlowOverlayView(context: Context) : View(context) {
     }
 
     fun onDown(x: Float, y: Float) {
-        if (!isGlowTheme()) return
-        alpha = 1f
         cx = x; cy = y
         radius = 0f
         animateRadiusTo(maxRadius())
@@ -50,33 +48,25 @@ class GlowOverlayView(context: Context) : View(context) {
     }
 
     fun onMove(x: Float, y: Float) {
-        if (!isGlowTheme()) return
         cx = x; cy = y
         invalidate()
     }
 
     fun onUp() {
-        if (!isGlowTheme() || cx < 0f) return
-        // 松手：先轻轻扩散一下，再整体淡出，不再突然消失
-        animateRadiusTo(radius * 1.18f)
-        animate().alpha(0f).setDuration(170).withEndAction {
+        animateRadiusTo(radius * 1.6f) {
             cx = -1f; cy = -1f; radius = 0f
-            alpha = 1f
             invalidate()
-        }.start()
+        }
     }
 
-    /** 真正的小光斑：半径约 36dp，只罩住指尖周围一小圈。 */
-    private fun maxRadius(): Float = 36f * resources.displayMetrics.density
-
-    private fun isGlowTheme(): Boolean = ThemeManager.isNeon(context)
+    private fun maxRadius(): Float = (width / 4f).coerceAtLeast(160f)
 
     private var radiusAnimator: android.animation.ValueAnimator? = null
     private fun animateRadiusTo(target: Float, end: (() -> Unit)? = null) {
         radiusAnimator?.cancel()
         val start = radius
         radiusAnimator = android.animation.ValueAnimator.ofFloat(start, target).apply {
-            duration = if (target > start) 220 else 260
+            duration = if (target > start) 280 else 320
             addUpdateListener {
                 radius = it.animatedValue as Float
                 invalidate()
@@ -90,32 +80,18 @@ class GlowOverlayView(context: Context) : View(context) {
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        // 只有灵动光效主题才画光斑；切到别的主题后自动静默
-        if (!isGlowTheme()) return
         if (radius <= 0f || cx < 0f) return
-
-        // 外层柔光：中心稍亮、往外快速衰减，边缘不要拖出一圈灰
-        val halo = RadialGradient(cx, cy, radius,
-            intArrayOf(withAlpha(accentColor, 96), withAlpha(accentColor, 38), withAlpha(accentColor, 0)),
-            floatArrayOf(0f, 0.42f, 1f), Shader.TileMode.CLAMP)
-        paint.shader = halo
+        val outer = RadialGradient(cx, cy, radius,
+            intArrayOf(withAlpha(accentColor, 140), withAlpha(accentColor, 0)),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
+        paint.shader = outer
         canvas.drawCircle(cx, cy, radius, paint)
-
-        // 内芯：一小点白光，像光从玻璃底面透出来
-        val innerR = radius * 0.30f
+        val innerR = radius * 0.35f
         val inner = RadialGradient(cx, cy, innerR,
-            intArrayOf(withAlpha(coreColor, 150), withAlpha(coreColor, 46), withAlpha(coreColor, 0)),
-            floatArrayOf(0f, 0.5f, 1f), Shader.TileMode.CLAMP)
+            intArrayOf(withAlpha(coreColor, 200), withAlpha(coreColor, 0)),
+            floatArrayOf(0f, 1f), Shader.TileMode.CLAMP)
         corePaint.shader = inner
         canvas.drawCircle(cx, cy, innerR, corePaint)
-
-        // 一圈极细的光环，给光斑一点“灵动”的边界感
-        corePaint.shader = null
-        corePaint.style = Paint.Style.STROKE
-        corePaint.strokeWidth = 1.2f * resources.displayMetrics.density
-        corePaint.color = withAlpha(accentColor, 60)
-        canvas.drawCircle(cx, cy, radius * 0.66f, corePaint)
-        corePaint.style = Paint.Style.FILL
     }
 
     private fun withAlpha(color: Int, alpha: Int): Int {
@@ -154,13 +130,10 @@ class GlowOverlayView(context: Context) : View(context) {
 
         /** 给单个面板绑定按压光斑（坐标换算到屏幕坐标）。 */
         fun bindPanel(overlay: GlowOverlayView, panel: View) {
-            // 只有灵动光效主题才需要这套触摸监听；其它主题完全不干预原有交互
-            if (!ThemeManager.isNeon(panel.context)) return
             // CardView 等默认不可点击的容器收不到触摸事件，光斑就不会出现，
             // 必须确保面板 clickable 才能收到 ACTION_DOWN/MOVE/UP。
             panel.isClickable = true
             panel.setOnTouchListener { _, ev ->
-                if (!ThemeManager.isNeon(panel.context)) return@setOnTouchListener false
                 val loc = IntArray(2)
                 overlay.getLocationOnScreen(loc)
                 val x = ev.rawX - loc[0]

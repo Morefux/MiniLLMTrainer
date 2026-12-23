@@ -103,18 +103,11 @@ class HomeActivity : AppCompatActivity() {
 
     /** 首页控件统一跟随当前主题配色。 */
     private fun applyThemeSkin() {
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
         ThemeManager.applyRootBackground(b.root)
         b.tvEmpty.setTextColor(ThemeManager.textSecondaryColor(this))
-        // 空状态上方垫一枚淡淡的应用图标，别只是一段灰字
-        val logo = getDrawable(R.drawable.ic_logo)?.mutate()
-        logo?.setTintList(android.content.res.ColorStateList.valueOf(
-            (ThemeManager.primaryColor(this) and 0x00FFFFFF) or 0x33000000))
-        b.tvEmpty.setCompoundDrawablesWithIntrinsicBounds(null, logo, null, null)
-        b.tvEmpty.compoundDrawablePadding = (18 * resources.displayMetrics.density).toInt()
         b.btnNew.backgroundTintList = android.content.res.ColorStateList.valueOf(
             ThemeManager.primaryColor(this))
-        ThemeSkin.roundButton(b.btnNew)
         // “我的模型”标题：液态玻璃下垫一层磨砂小胶囊，别让文字直接贴在渐变上显得突兀
         val pill = ThemeSkin.sectionPill(this)
         if (pill != null) {

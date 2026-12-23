@@ -46,28 +46,13 @@ class SettingsActivity : AppCompatActivity() {
 
     /** 设置页行卡片与文字跟随当前主题。 */
     private fun applyThemeSkin() {
-        b.toolbar.background = ThemeSkin.toolbarBackground(this)
+        b.toolbar.setBackgroundColor(ThemeManager.primaryColor(this))
         ThemeManager.applyRootBackground(b.root)
         b.rowClearAll.background = ThemeSkin.cardBackground(this)
         b.rowTheme.background = ThemeSkin.cardBackground(this)
         b.tvThemeTitle.setTextColor(ThemeManager.textPrimaryColor(this))
         b.tvClearDesc.setTextColor(ThemeManager.textSecondaryColor(this))
         b.tvThemeSummary.setTextColor(ThemeManager.textSecondaryColor(this))
-        // 分组小标题和底部版本号压得更淡一点，视线先落在卡片上
-        val faint = ThemeManager.textSecondaryColor(this) and 0x00FFFFFF or 0x99000000.toInt()
-        b.tvSectionLook.setTextColor(faint)
-        b.tvSectionData.setTextColor(faint)
-        b.tvVersion.setTextColor(faint)
-        val arrowTint = android.content.res.ColorStateList.valueOf(faint)
-        b.ivThemeArrow.imageTintList = arrowTint
-        b.ivClearArrow.imageTintList = arrowTint
-        b.tvVersion.text = "MiniLLM 训练器 v" + versionName()
-    }
-
-    private fun versionName(): String = try {
-        packageManager.getPackageInfo(packageName, 0).versionName ?: ""
-    } catch (e: Exception) {
-        ""
     }
 
     private fun refreshThemeSummary() {
