@@ -101,12 +101,29 @@
             </com.google.android.material.textfield.TextInputLayout>
         </LinearLayout>
 
+        <com.google.android.material.textfield.TextInputLayout
+            style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:hint="思维发散（0-100）"
+            app:helperText="越低越贴近原文续写，越高发散越强；默认 50，不影响训练速度"
+            app:suffixText="/ 100">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/etDivergence"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="number"
+                android:text="50" />
+        </com.google.android.material.textfield.TextInputLayout>
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
             android:lineSpacingExtra="2dp"
-            android:text="T：一次能看多长的上下文；L：网络层数，越深越能学复杂规律；C：隐藏维度，越大容量越大；H：注意力头数。数值越大训练越慢，新手保持默认即可。"
+            android:text="T：一次能看多长的上下文；L：网络层数，越深越能学复杂规律；C：隐藏维度，越大容量越大；H：注意力头数。以上结构参数越大训练越慢，新手保持默认即可。思维发散只影响生成时的发挥程度。"
             android:textColor="#9AA0B5"
             android:textSize="12sp" />
     </LinearLayout>
