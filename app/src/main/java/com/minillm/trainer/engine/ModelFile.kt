@@ -10,11 +10,14 @@ import java.io.OutputStream
 /**
  * 模型文件格式（.mllm，小端二进制）：
  *   magic "MINILLM1" | ModelConfig | CharTokenizer | 按 params 顺序的 float32 权重
+ *   | 可选扩展 "MDIV" + int32 思维发散值(0-100)
+ * 扩展追加在文件尾，旧版 App 会自然忽略；读取旧文件时默认发散值为 50。
  * 训练状态（Adam 动量）不包含在内，导出的是可直接推理/继续训练的权重。
  */
 object ModelFile {
 
     private const val MAGIC = "MINILLM1"
+    private const val DIVERGENCE_MAGIC = "MDIV"
 
     fun save(model: Transformer, tokenizer: CharTokenizer, stream: OutputStream) {
         DataOutputStream(BufferedOutputStream(stream)).use { out ->
@@ -33,6 +36,9 @@ object ModelFile {
                 }
                 out.write(buf)
             }
+            // 生成参数放在权重之后，旧版读取器只读权重，因此仍能打开新模型
+            out.write(DIVERGENCE_MAGIC.toByteArray(Charsets.US_ASCII))
+            out.writeInt(model.cfg.divergence)
             out.flush()
         }
     }
@@ -70,6 +76,21 @@ object ModelFile {
         }
         // 自动修复文件里可能存在的 NaN/Inf，避免坏模型一训练就中止
         model.sanitizeWeights()
+        // 可选尾部扩展：旧模型没有这段，直接使用 ModelConfig 的默认值 50
+        try {
+            val first = input.read()
+            if (first >= 0) {
+                val marker = ByteArray(4)
+                marker[0] = first.toByte()
+                input.readFully(marker, 1, 3)
+                if (String(marker, Charsets.US_ASCII) == DIVERGENCE_MAGIC) {
+                    val value = input.readInt()
+                    if (value in 0..100) cfg.divergence = value
+                }
+            }
+        } catch (_: java.io.EOFException) {
+            // 忽略不完整/旧版尾部，不影响已经读取完成的模型权重
+        }
         return Loaded(model, tokenizer)
     }
 }

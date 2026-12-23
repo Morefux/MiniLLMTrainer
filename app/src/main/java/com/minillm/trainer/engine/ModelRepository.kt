@@ -44,12 +44,15 @@ class ModelRepository(context: Context) {
     }
 
     /** 新建一个空白（随机权重、最小词表）模型并落盘，返回其记录。 */
-    fun createBlank(name: String, blockSize: Int, nLayer: Int, nEmbd: Int, nHead: Int): ModelEntry {
+    fun createBlank(
+        name: String, blockSize: Int, nLayer: Int, nEmbd: Int, nHead: Int,
+        divergence: Int = ModelConfig.DEFAULT_DIVERGENCE
+    ): ModelEntry {
         val file = uniqueFile(name)
         // 清掉可能残留的同名 meta，避免新模型继承旧的训练状态/聊天记录
         ModelMeta.metaFile(file).delete()
         val tokenizer = CharTokenizer.blank()
-        val cfg = ModelConfig(tokenizer.vocabSize, blockSize, nLayer, nEmbd, nHead)
+        val cfg = ModelConfig(tokenizer.vocabSize, blockSize, nLayer, nEmbd, nHead, divergence)
         val model = Transformer(cfg, seed = Random.nextLong())
         file.outputStream().use { ModelFile.save(model, tokenizer, it) }
         return ModelEntry(file, file.nameWithoutExtension, cfg, file.lastModified(), file.length())
